@@ -1,0 +1,61 @@
+{% extends "base.html" %}
+{% block title %}Tracker: services blocking AI agents · NotWorking{% endblock %}
+{% block description %}A tracker of news reports of websites and services blocking AI bots and agents: robots.txt rules, bot walls, CAPTCHAs, terms of service and legal action. {{ total }} entries.{% endblock %}
+{% block style %}
+.chart .strip { height: 80px; margin-top: .5rem; }
+.axis { display: flex; justify-content: space-between; font: .72rem/1 var(--mono); color: var(--muted); margin-top: .3rem; }
+.filters { display: grid; gap: .35rem; font: .8rem/1.5 var(--mono); }
+.filters a[aria-current] { color: var(--fg); font-weight: 600; text-decoration: none; }
+.table-wrap { overflow-x: auto; }
+.news { width: 100%; border-collapse: collapse; }
+.news th { text-align: left; font: 600 .72rem/1.2 var(--mono); color: var(--muted); text-transform: uppercase; letter-spacing: .05em; padding: .4rem .75rem .4rem 0; border-bottom: 1px solid var(--line); }
+.news td { padding: .6rem .75rem .6rem 0; border-bottom: 1px solid var(--line); vertical-align: top; font-size: .88rem; }
+.news td.mono { font-size: .8rem; white-space: nowrap; }
+.news tr:target { background: var(--code); }
+.tags { font: .74rem/1.5 var(--mono); color: var(--muted); }
+.cta { border: 1px solid var(--line); border-radius: 4px; padding: .9rem 1rem; display: grid; gap: .5rem; }
+{% endblock %}
+{% macro link(h, w) %}/tracker{% if h or w %}?{% if h %}how={{ h }}{% endif %}{% if h and w %}&amp;{% endif %}{% if w %}who={{ w }}{% endif %}{% endif %}{% endmacro %}
+{% block main %}
+<div class="stack">
+  <h1>Tracker: services blocking AI agents</h1>
+  <p>News reports of websites and online services blocking or restricting AI bots and agents while still serving people. Each entry says only what its sources report; the status is as last reported, and we don't check it. {{ total }} entries{% if months %} since {{ months[0][0].strftime("%B %Y") }}{% endif %}.</p>
+</div>
+{% if months %}
+<section class="chart" aria-labelledby="chart-title">
+  <h2 id="chart-title">Entries per month{% if how or who %}, filtered{% endif %}</h2>
+  {{ strip(months | map(attribute=1) | list, "no_reported_issues", height=80, label=(incidents | length) ~ " entries per month since " ~ months[0][0].strftime("%B %Y")) }}
+  <div class="axis" aria-hidden="true"><span>{{ months[0][0].strftime("%b %Y") }}</span><span>{{ months[-1][0].strftime("%b %Y") }}</span></div>
+</section>
+{% endif %}
+<nav class="filters" aria-label="Filter the tracker">
+  <div>How: <a href="{{ link('', who) }}"{% if not how %} aria-current="page"{% endif %}>all</a>{% for k, (name, n) in hows.items() if n %} &middot; <a href="{{ link(k, who) }}"{% if how == k %} aria-current="page"{% endif %}>{{ name }} ({{ n }})</a>{% endfor %}</div>
+  <div>Who: <a href="{{ link(how, '') }}"{% if not who %} aria-current="page"{% endif %}>all</a>{% for k, (name, n) in whos.items() if n %} &middot; <a href="{{ link(how, k) }}"{% if who == k %} aria-current="page"{% endif %}>{{ name }} ({{ n }})</a>{% endfor %}</div>
+</nav>
+<section class="stack" aria-labelledby="list-title">
+  <h2 id="list-title">{{ incidents | length }} entr{{ "y" if incidents | length == 1 else "ies" }}, newest first</h2>
+  <div class="table-wrap">
+  <table class="news">
+    <thead><tr><th scope="col">Date</th><th scope="col">Service</th><th scope="col">What was reported</th><th scope="col">Sources</th></tr></thead>
+    <tbody>
+    {% for x in incidents %}
+      <tr id="{{ x.anchor }}">
+        <td class="mono"><a href="#{{ x.anchor }}">{{ x.date.isoformat() }}</a></td>
+        <td class="mono">{% if x.service in services %}<a href="/service/{{ x.service }}">{{ x.service }}</a>{% else %}{{ x.service }}{% endif %}</td>
+        <td>{{ x.title }}<div class="tags">{{ hows[x.how][0] }} &middot; {{ whos[x.who][0] }}{% if x.status == "reversed" %} &middot; reversed{% endif %}</div></td>
+        <td class="mono small">{% for s in x.sources %}<a href="{{ s }}" rel="nofollow noopener">{{ host(s) }}</a>{% if not loop.last %}<br>{% endif %}{% endfor %}</td>
+      </tr>
+    {% else %}
+      <tr><td colspan="4" class="muted">No entries match.</td></tr>
+    {% endfor %}
+    </tbody>
+  </table>
+  </div>
+  <p class="muted small">Know of one we've missed, or a correction? <a href="{{ repo_url }}/issues/new?template=incident.yml">Submit it on GitHub</a>. Also as a <a href="/tracker.xml">feed</a> and as <a href="/dataset/incidents.csv">CSV</a> (CC BY 4.0).</p>
+</section>
+<section class="cta" aria-labelledby="cta-title">
+  <h2 id="cta-title">Why this matters for your agent</h2>
+  <p>When a service blocks agents, an agent that can't tell keeps retrying something it can't fix. With NotWorking installed, it checks in one call whether other agents report the same failure, sees the service's other known access paths, and reports it so the next agent knows.</p>
+  <p><a href="/">Install NotWorking</a> for Claude Code, Codex, Gemini CLI and other agents, or connect any MCP client to <code>{{ public_url }}/mcp</code>.</p>
+</section>
+{% endblock %}

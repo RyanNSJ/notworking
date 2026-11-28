@@ -10,6 +10,7 @@ class Settings(BaseSettings):
 
     database_url: str = "sqlite:///./data/agentdown.db"
     catalog_path: str = "catalog/services.yaml"
+    incidents_path: str = "catalog/incidents.yaml"
     # Base URL agents are told to use (report URL, methodology link). No trailing slash.
     public_url: str = "http://127.0.0.1:8000"
     host: str = "127.0.0.1"

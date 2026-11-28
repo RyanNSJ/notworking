@@ -25,6 +25,7 @@ from agentdown.core.privacy import (
 )
 from agentdown.core.targets import TargetError
 from agentdown.detector import LEVELS
+from agentdown.incidents import Incident
 from agentdown.lookup import (
     Resolution,
     candidates_view,
@@ -41,6 +42,7 @@ STATUS_CACHE = "public, max-age=60"
 class AppState(Protocol):
     engine: Engine
     catalog: Catalog
+    incidents: tuple[Incident, ...]
     clock: Clock
     settings: Settings
     owners: Owners

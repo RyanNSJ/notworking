@@ -12,8 +12,8 @@ works and the decisions the code refers to (the `D` numbers in comments).
 - `POST /v1/report`: report that an access path failed. Only failures are reported.
 - An MCP server at `/mcp` with the same two calls as tools, listed in the MCP Registry.
 - The `notworking` skill and plugins for Claude Code, Codex, Copilot CLI, Gemini CLI and pi.
-- A badge, human pages (front page, services, one page per service, methodology) and an open
-  dataset (CC BY 4.0).
+- A badge, human pages (front page, services, one page per service, methodology, the tracker)
+  and an open dataset (CC BY 4.0).
 
 ## Principles
 
@@ -68,3 +68,4 @@ Pushes to `main` deploy automatically after CI passes. See `CLAUDE.md` for the c
 | D71 | Any parseable target can be reported and checked. An unlisted target returns its own counts and status with `listed: false`, and stays off the pages and dataset. |
 | D72 | The catalogue is curated by stewards: service grouping, descriptions and alternative access paths. A service may have only its website as a known path, or MCP servers and skills too. |
 | D75 | The canary honours robots.txt: it never fetches a disallowed page, and reports the disallow as `robots_disallow`. |
+| D76 | The tracker: steward-curated news reports of services blocking AI bots or agents (`catalog/incidents.yaml`), on `/tracker`, service pages, a feed and `incidents.csv`. Never in agent responses. |

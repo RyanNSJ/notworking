@@ -10,6 +10,7 @@ from agentdown.api.app import create_app
 from agentdown.catalog import Catalog, load_catalog
 from agentdown.core.clock import FixedClock
 from agentdown.db import engine as db
+from agentdown.incidents import load_incidents
 from agentdown.settings import Settings
 
 FIXTURES = Path(__file__).parent / "fixtures"
@@ -44,6 +45,7 @@ def app(migrated_db_url: str, catalog: Catalog, clock: FixedClock) -> FastAPI:
         Settings(database_url=migrated_db_url, public_url=PUBLIC_URL, run_jobs=False),
         clock=clock,
         catalog=catalog,
+        incidents=load_incidents(FIXTURES / "incidents.yaml"),
     )
 
 

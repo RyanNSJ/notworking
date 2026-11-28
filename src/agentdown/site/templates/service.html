@@ -16,6 +16,7 @@
 .desc { font-size: .85rem; color: var(--muted); margin-top: .15rem; }
 .counts { font: .75rem/1.6 var(--mono); color: var(--muted); }
 .paths .strip { height: 22px; max-width: 18rem; margin-top: .4rem; }
+.news-list { margin: 0; padding-left: 1.2rem; display: grid; gap: .35rem; font-size: .9rem; }
 {% endblock %}
 {% block main %}
 <div class="summary">
@@ -65,6 +66,17 @@
   </table>
   </div>
 </section>
+{% if news %}
+<section class="stack" aria-labelledby="news-title">
+  <h2 id="news-title">In the news</h2>
+  <ul class="news-list">
+  {% for x in news %}
+    <li><span class="mono small">{{ x.date.isoformat() }}</span> {{ x.title }}{% if x.status == "reversed" %} (reversed){% endif %}. {% for s in x.sources %}<a href="{{ s }}" rel="nofollow noopener">{{ host(s) }}</a>{% if not loop.last %}, {% endif %}{% endfor %}</li>
+  {% endfor %}
+  </ul>
+  <p class="muted small">From the <a href="/tracker#{{ news[0].anchor }}">tracker</a> of services blocking AI agents.</p>
+</section>
+{% endif %}
 <section class="stack" aria-labelledby="agents-title">
   <h2 id="agents-title">For agents</h2>
   <p>If {{ row.service.name }} isn't working for you, check whether other agents see the same problem, then report it so the next agent knows. Reports are anonymous.</p>

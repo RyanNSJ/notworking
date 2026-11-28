@@ -1,0 +1,23 @@
+version: 1
+incidents:
+  - date: 2026-09-15
+    service: xyz.com
+    title: XYZ began challenging AI browser agents at checkout
+    how: bot_wall
+    who: user_agents
+    status: ongoing
+    sources: [https://www.news.example/xyz-agents]
+  - date: 2026-08-01
+    service: unlisted.example
+    title: Unlisted blocked AI crawlers in robots.txt
+    how: robots_txt
+    who: ai_crawlers
+    status: reversed
+    sources: [https://news.example/a, https://blog.unlisted.example/b]
+  - date: 2026-08-01
+    service: unlisted.example
+    title: Unlisted changed its terms to ban AI agents
+    how: terms
+    who: user_agents
+    status: ongoing
+    sources: [https://news.example/c]

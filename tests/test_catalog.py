@@ -5,6 +5,7 @@ import pytest
 
 from agentdown.catalog import Catalog, CatalogError, load_catalog, parse_catalog
 from agentdown.core.targets import parse_target
+from agentdown.incidents import load_incidents, parse_incidents
 
 
 def test_fixture_loads_sorted_and_indexed(catalog: Catalog) -> None:
@@ -133,3 +134,24 @@ services:
         parse_catalog(
             text.replace("{id: a.com, description: d}", "{id: a.com, type: mcp, description: d}")
         )
+
+
+def test_repo_incidents_are_valid() -> None:
+    assert load_incidents(Path(__file__).parent.parent / "catalog" / "incidents.yaml")
+
+
+GOOD = "date: 2026-01-01, service: a.com, title: t, how: terms, who: ai_crawlers, status: ongoing"
+
+
+@pytest.mark.parametrize(
+    ("entry", "message"),
+    [
+        (GOOD.replace("terms", "x") + ", sources: [https://a.com]", "how must be"),
+        (GOOD + ", sources: [http://a.com]", "https://"),
+        (GOOD.replace("2026-01-01", "soon") + ", sources: [https://a.com]", "date must be"),
+        (GOOD + ", sources: [https://a.com], note: x", "unknown fields"),
+    ],
+)
+def test_invalid_incidents_are_rejected(entry: str, message: str) -> None:
+    with pytest.raises(CatalogError, match=message):
+        parse_incidents(f"incidents: [{{{entry}}}]")

@@ -245,7 +245,7 @@ def test_robots_and_sitemap_for_search_engines(client: TestClient) -> None:
     sitemap = client.get("/sitemap.xml")
     assert sitemap.headers["content-type"].startswith("application/xml")
     assert f"<loc>{PUBLIC_URL}/service/xyz.com</loc>" in sitemap.text
-    assert sitemap.text.count("<url>") == 6 + 3  # the fixed pages plus one per service
+    assert sitemap.text.count("<url>") == 7 + 3  # the fixed pages plus one per service
 
 
 def test_service_page_is_findable_and_tells_agents_what_to_do(client: TestClient) -> None:
@@ -291,3 +291,35 @@ def test_lookups_page_lists_listed_lookups_newest_first(
     clock.advance(dt.timedelta(days=9))
     jobs.tick(cast(AppState, app.state))  # pruned after 8 days
     assert "No lookups of listed services in the last 8 days." in client.get("/lookups").text
+
+
+def test_tracker_lists_incidents_newest_first_and_filters(client: TestClient) -> None:
+    html = client.get("/tracker").text
+    assert "3 entries since August 2026" in html
+    assert html.index("2026-09-15") < html.index("2026-08-01")
+    assert '<a href="/service/xyz.com">xyz.com</a>' in html  # listed services link
+    assert 'href="/service/unlisted.example"' not in html
+    assert (
+        'id="2026-08-01-unlisted.example"' in html and 'id="2026-08-01-unlisted.example-2"' in html
+    )
+    assert ">news.example</a>" in html and "reversed" in html
+    filtered = client.get("/tracker", params={"how": "terms", "who": "bogus"}).text
+    assert "1 entry, newest first" in filtered and "ban AI agents" in filtered
+    assert "blocked AI crawlers" not in filtered
+
+
+def test_service_page_shows_its_incidents(client: TestClient) -> None:
+    assert "In the news" in client.get("/service/xyz.com").text
+    assert "In the news" not in client.get("/service/example.org").text
+
+
+def test_tracker_feed_csv_and_sitemap(client: TestClient) -> None:
+    feed = client.get("/tracker.xml")
+    assert feed.headers["content-type"].startswith("application/atom+xml")
+    assert (
+        feed.text.count("<entry>") == 3 and "<updated>2026-09-15T00:00:00Z</updated>" in feed.text
+    )
+    rows = list(csv.DictReader(io.StringIO(client.get("/dataset/incidents.csv").text)))
+    assert [r["service"] for r in rows] == ["xyz.com", "unlisted.example", "unlisted.example"]
+    assert rows[1]["sources"] == "https://news.example/a;https://blog.unlisted.example/b"
+    assert f"{PUBLIC_URL}/tracker</loc>" in client.get("/sitemap.xml").text

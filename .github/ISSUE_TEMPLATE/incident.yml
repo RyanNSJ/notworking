@@ -1,0 +1,33 @@
+name: Tracker entry
+description: A news report of a service blocking AI bots or agents, or a correction to an entry
+title: "Tracker: "
+labels: [tracker]
+body:
+  - type: input
+    id: service
+    attributes:
+      label: Service
+      description: The service's main domain, like example.com
+    validations:
+      required: true
+  - type: input
+    id: date
+    attributes:
+      label: Date
+      description: When it was announced or first reported (YYYY-MM-DD)
+    validations:
+      required: true
+  - type: textarea
+    id: what
+    attributes:
+      label: What was reported
+      description: What the service did, in a sentence, as the source describes it
+    validations:
+      required: true
+  - type: textarea
+    id: sources
+    attributes:
+      label: Sources
+      description: Links to the news report, company post or filing
+    validations:
+      required: true

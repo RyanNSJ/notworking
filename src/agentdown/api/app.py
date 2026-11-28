@@ -18,6 +18,7 @@ from agentdown.catalog import Catalog, load_catalog
 from agentdown.core.clock import Clock, SystemClock
 from agentdown.core.options import load_options
 from agentdown.db.engine import make_engine
+from agentdown.incidents import Incident, load_incidents
 from agentdown.networks import Owners
 from agentdown.service import AppState, problems_result
 from agentdown.settings import Settings, get_settings
@@ -27,11 +28,13 @@ def create_app(
     settings: Settings | None = None,
     clock: Clock | None = None,
     catalog: Catalog | None = None,
+    incidents: tuple[Incident, ...] | None = None,
 ) -> FastAPI:
     settings = settings or get_settings()
     clock = clock or SystemClock()
     # Fail fast on an invalid catalogue: its text is served to agents.
     catalog = catalog or load_catalog(settings.catalog_path)
+    incidents = load_incidents(settings.incidents_path) if incidents is None else incidents
     engine = make_engine(settings.database_url)
 
     @asynccontextmanager
@@ -63,6 +66,7 @@ def create_app(
     app.state.settings = settings
     app.state.clock = clock
     app.state.catalog = catalog
+    app.state.incidents = incidents
     app.state.engine = engine
     app.state.owners = Owners()  # filled by jobs.refresh_owners_forever
     app.include_router(v1_router)

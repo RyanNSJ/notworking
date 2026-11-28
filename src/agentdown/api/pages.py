@@ -9,9 +9,11 @@ import csv
 import datetime as dt
 import io
 import json
+from collections import Counter
 from collections.abc import Sequence
 from dataclasses import dataclass
 from pathlib import Path
+from urllib.parse import urlsplit
 
 from fastapi import APIRouter, Request
 from fastapi.responses import HTMLResponse, Response
@@ -21,6 +23,7 @@ from markupsafe import Markup, escape
 from agentdown import detector, publish, store
 from agentdown.catalog import AccessPath, Service
 from agentdown.detector import ISSUES, LEVELS, MANY, NONE
+from agentdown.incidents import HOW, WHO
 from agentdown.service import AppState
 from agentdown.store import DAY_BUCKETS, DayActivity, PathCounts
 
@@ -201,7 +204,68 @@ def service_page(request: Request, service_id: str) -> HTMLResponse:
         week = store.daily_failures(
             conn, [p.path.id for p in row.paths], state.clock.now().date(), LOOKUP_DAYS
         )
-    return _page(request, "service.html", row=row, week=week)
+    news = [x for x in state.incidents if x.service == service_id]
+    return _page(request, "service.html", row=row, week=week, news=news, host=_host)
+
+
+def _host(url: str) -> str:
+    return (urlsplit(url).hostname or url).removeprefix("www.")
+
+
+@router.api_route("/tracker", methods=["GET", "HEAD"])
+def tracker(request: Request, how: str = "", who: str = "") -> HTMLResponse:
+    """News reports of services blocking AI bots or agents (D76), filtered by one label each."""
+    state: AppState = request.app.state
+    everything = state.incidents
+    how, who = (how if how in HOW else ""), (who if who in WHO else "")
+    shown = [x for x in everything if how in ("", x.how) and who in ("", x.who)]
+    months: list[tuple[dt.date, int]] = []
+    if everything:
+        per_month = Counter(x.date.replace(day=1) for x in shown)
+        month, last = everything[-1].date.replace(day=1), state.clock.now().date().replace(day=1)
+        while month <= last:
+            months.append((month, per_month[month]))
+            month = (month + dt.timedelta(days=32)).replace(day=1)
+    return _page(
+        request,
+        "tracker.html",
+        incidents=shown,
+        total=len(everything),
+        months=months,
+        how=how,
+        who=who,
+        hows={k: (v, sum(x.how == k for x in everything)) for k, v in HOW.items()},
+        whos={k: (v, sum(x.who == k for x in everything)) for k, v in WHO.items()},
+        services=state.catalog.by_id,
+        host=_host,
+    )
+
+
+@router.api_route("/tracker.xml", methods=["GET", "HEAD"])
+def tracker_feed(request: Request) -> Response:
+    """Atom feed of the tracker, newest first."""
+    state: AppState = request.app.state
+    url = state.settings.public_url
+    entries = "".join(
+        f"<entry><id>{escape(url)}/tracker#{escape(x.anchor)}</id>"
+        f"<title>{escape(x.service)}: {escape(x.title)}</title>"
+        f"<updated>{x.date.isoformat()}T00:00:00Z</updated>"
+        f'<link href="{escape(url)}/tracker#{escape(x.anchor)}"/>'
+        f"<summary>{escape(HOW[x.how])}, {escape(WHO[x.who])}. Source: "
+        f"{escape(', '.join(x.sources))}</summary></entry>"
+        for x in state.incidents
+    )
+    updated = (state.incidents[0].date if state.incidents else state.clock.now().date()).isoformat()
+    xml = (
+        '<?xml version="1.0" encoding="utf-8"?><feed xmlns="http://www.w3.org/2005/Atom">'
+        f"<id>{escape(url)}/tracker</id><title>NotWorking tracker: services blocking AI agents"
+        f'</title><updated>{updated}T00:00:00Z</updated><link href="{escape(url)}/tracker"/>'
+        f'<link rel="self" href="{escape(url)}/tracker.xml"/>'
+        f"<author><name>NotWorking</name></author>{entries}</feed>"
+    )
+    return Response(
+        xml, media_type="application/atom+xml", headers={"Cache-Control": "public, max-age=3600"}
+    )
 
 
 @router.api_route("/lookups", methods=["GET", "HEAD"])
@@ -250,7 +314,7 @@ def robots(request: Request) -> Response:
 def sitemap(request: Request) -> Response:
     state: AppState = request.app.state
     url = state.settings.public_url
-    pages = ["/", "/services", "/methodology", "/dataset", "/privacy", "/terms"]
+    pages = ["/", "/services", "/tracker", "/methodology", "/dataset", "/privacy", "/terms"]
     pages += [f"/service/{s.id}" for s in state.catalog.services]
     body = "".join(f"<url><loc>{escape(url + p)}</loc></url>" for p in pages)
     xml = (
@@ -327,3 +391,15 @@ def transitions_csv(request: Request) -> Response:
         rows.append([when, ttype, tid, old, new, *(data.get(k) for k in keys)])
     header = ["time", "path_type", "path_id", "from_status", "to_status", *keys]
     return _csv(rows, header, "notworking-transitions.csv")
+
+
+@router.api_route("/dataset/incidents.csv", methods=["GET", "HEAD"])
+def incidents_csv(request: Request) -> Response:
+    """The tracker's entries, newest first (D76)."""
+    state: AppState = request.app.state
+    rows: list[list[object]] = [
+        [x.date.isoformat(), x.service, x.title, x.how, x.who, x.status, ";".join(x.sources)]
+        for x in state.incidents
+    ]
+    header = ["date", "service", "title", "how", "who", "status", "sources"]
+    return _csv(rows, header, "notworking-incidents.csv")

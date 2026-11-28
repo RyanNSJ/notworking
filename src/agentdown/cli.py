@@ -18,7 +18,7 @@ def main(argv: list[str] | None = None) -> None:
     serve.add_argument("--port", type=int, default=None)
     stats = sub.add_parser("stats", help="print a usage summary for stewards")
     stats.add_argument("--days", type=int, default=7)
-    sub.add_parser("check-catalog", help="validate catalog/services.yaml and exit")
+    sub.add_parser("check-catalog", help="validate the catalogue and incidents, then exit")
     can = sub.add_parser("canary", help="check listed access paths (dry run unless --report)")
     can.add_argument("--set", choices=["daily", "websites", "scheduled"], default="daily")
     can.add_argument("--sample", type=int, default=None, help="only the first N services")
@@ -52,10 +52,12 @@ def main(argv: list[str] | None = None) -> None:
         engine.dispose()
     elif args.command == "check-catalog":
         from agentdown.catalog import load_catalog
+        from agentdown.incidents import load_incidents
 
         catalog = load_catalog(settings.catalog_path)
         paths = sum(len(s.paths) for s in catalog.services)
         print(f"catalog ok: {len(catalog.services)} services, {paths} access paths")
+        print(f"incidents ok: {len(load_incidents(settings.incidents_path))}")
     elif args.command == "canary":
         import json
 
