@@ -3,6 +3,7 @@
 #   service: the service's main domain (links to its page when it's a listed service id)
 #   how: robots_txt | bot_wall | captcha | login_wall | terms | legal | api
 #   who: ai_crawlers | ai_search | user_agents | all_automation
+#   sector: shopping | finance | news | travel | social | tech
 #   status: ongoing | reversed (as last reported)
 version: 1
 incidents:
@@ -11,15 +12,47 @@ incidents:
     title: "Dow Jones set WSJ, Barron's and MarketWatch robots.txt to refuse all bots except an allowlist of 60+"
     how: robots_txt
     who: all_automation
+    sector: news
     status: ongoing
     sources:
       - https://www.niemanlab.org/2026/11/the-wall-street-journal-joins-growing-list-of-publishers-disallowing-bots-by-default/
       - https://ppc.land/wall-street-journal-tells-all-bots-to-keep-out-except-more-than-60/
+  - date: 2026-11-17
+    service: hetzner.com
+    title: "Hetzner was reported to block GPTBot, ClaudeBot and other crawlers by default on its web hosting and managed servers"
+    how: bot_wall
+    who: ai_crawlers
+    sector: tech
+    status: ongoing
+    sources:
+      - https://www.drweb.de/hetzner-ki-crawler-sperre/
+      - https://docs.hetzner.com/managed/webserver/blocked-user-agents/
+  - date: 2026-11-13
+    service: booking.com
+    title: "Booking.com's terms were reported to bar AI-powered assistants from making bookings without written permission"
+    how: terms
+    who: user_agents
+    sector: travel
+    status: ongoing
+    sources:
+      - https://www.hospitality.today/article/united-follows-booking-com-in-banning-ai-agents-from-booking
+      - https://www.booking.com/content/terms.en-gb.html
+  - date: 2026-11-12
+    service: letskorail.com
+    title: "Korail blocked macros and AI agents such as Pickle from its train ticket booking service"
+    how: bot_wall
+    who: all_automation
+    sector: travel
+    status: ongoing
+    sources:
+      - https://www.khan.co.kr/en/article/202611121717007
+      - https://www.tech42.co.kr/?p=123719
   - date: 2026-11-11
     service: united.com
     title: "United changed its contract of carriage and site terms to bar unauthorized AI agents from booking tickets"
     how: terms
     who: user_agents
+    sector: travel
     status: ongoing
     sources:
       - https://skift.com/2026/11/11/united-airlines-moves-to-block-personal-ai-agents-from-booking-flights/
@@ -29,6 +62,7 @@ incidents:
     title: "eBay appeared to block Meta's Muse agent from reading listings; eBay said it restricts some agent access"
     how: bot_wall
     who: user_agents
+    sector: shopping
     status: ongoing
     sources:
       - https://mlq.ai/news/ebay-appears-to-block-third-party-ai-shopping-agents-as-uber-doordash-and-airbnb-report-little-agent-use/
@@ -38,6 +72,7 @@ incidents:
     title: "American Express terms barred sharing logins with AI agents and let it block agents using customer credentials"
     how: terms
     who: user_agents
+    sector: finance
     status: ongoing
     sources:
       - https://www.doctorofcredit.com/banks-updating-terms-to-restrict-ai-access/
@@ -47,6 +82,7 @@ incidents:
     title: "New York Times and three papers sued Brave over an unidentified crawler feeding content to AI companies"
     how: legal
     who: ai_search
+    sector: news
     status: ongoing
     sources:
       - https://cyberinsider.com/new-york-times-brave-lawsuit-paywall-bypass-ai-scraping/
@@ -56,6 +92,7 @@ incidents:
     title: "Reddit said it will test requiring login to browse, citing scraping through logged-out pages"
     how: login_wall
     who: all_automation
+    sector: social
     status: ongoing
     sources:
       - https://www.heise.de/en/news/Reddit-will-require-users-to-log-in-11505612.html
@@ -65,6 +102,7 @@ incidents:
     title: "The RealReal tightened bot defenses so AI agents struggle to log in, add to cart and check out"
     how: bot_wall
     who: user_agents
+    sector: shopping
     status: ongoing
     sources:
       - https://www.tokenpost.com/news/business/41440
@@ -74,6 +112,7 @@ incidents:
     title: "Morgan Stanley reportedly began blocking third-party AI agents from its platforms"
     how: bot_wall
     who: user_agents
+    sector: finance
     status: ongoing
     sources:
       - https://finance.yahoo.com/technology/ai/articles/major-u-banks-block-ai-155332259.html
@@ -82,6 +121,7 @@ incidents:
     title: "Citi reportedly barred third-party AI agents from logging in or transacting in customer accounts"
     how: bot_wall
     who: user_agents
+    sector: finance
     status: ongoing
     sources:
       - https://www.axios.com/2026/10/22/ai-agents-banks-unauthorized-accounts-access
@@ -91,15 +131,27 @@ incidents:
     title: "Charles Schwab said it blocks outside AI agents, including Meta's Muse, from logging in to client accounts"
     how: bot_wall
     who: user_agents
+    sector: finance
     status: ongoing
     sources:
       - https://www.investmentnews.com/transformation/schwab-ceo-says-firm-is-blocking-rogue-ai-agents-from-client-accounts/268786
       - https://thenextweb.com/news/schwab-blocks-ai-agents-meta-muse
+  - date: 2026-10-14
+    service: qq.com
+    title: "WeChat, Taobao, Meituan and 150+ other apps opted out of Doubao phone assistant automation as its notice period ended"
+    how: bot_wall
+    who: user_agents
+    sector: social
+    status: ongoing
+    sources:
+      - https://www.yicai.com/news/103393570.html
+      - https://news.pedaily.cn/202610/570276.shtml
   - date: 2026-10-13
     service: chase.com
     title: "JPMorgan Chase said it blocks outside AI agents from operating retail customer accounts"
     how: bot_wall
     who: user_agents
+    sector: finance
     status: ongoing
     sources:
       - https://www.cnbc.com/2026/10/13/jpmorgan-ai-agents-account-access.html
@@ -109,6 +161,7 @@ incidents:
     title: "Yelp said it admits AI agent traffic only from companies paying for its data licensing program"
     how: terms
     who: user_agents
+    sector: social
     status: ongoing
     sources:
       - https://techcrunch.com/2026/10/06/the-next-hurdle-for-ai-agents-getting-websites-to-let-them-in/
@@ -117,23 +170,56 @@ incidents:
     title: "Reddit announced it will end RSS feeds and close public API access, citing large-scale scraping"
     how: api
     who: all_automation
+    sector: social
     status: ongoing
     sources:
       - https://techcrunch.com/2026/09/30/reddit-is-killing-rss-feeds-ending-public-api-access-because-of-ai-bots/
+  - date: 2026-09-30
+    service: naver.com
+    title: "Naver said it does not allow external AI agents, including Meta's Muse, to search its products or access its data"
+    how: terms
+    who: user_agents
+    sector: shopping
+    status: ongoing
+    sources:
+      - https://newsis.com/view/NISX20260929_0003807589
+      - https://www.fnnews.com/news/202609300601096758
+  - date: 2026-09-21
+    service: daum.net
+    title: "Daum announced it would fully block external news crawlers and AI agents from its news service"
+    how: robots_txt
+    who: all_automation
+    sector: news
+    status: ongoing
+    sources:
+      - https://journalist.or.kr/news/article.html?no=61718
+      - https://journalist.or.kr/news/article.html?no=62105
   - date: 2026-09-20
     service: amazon.com
     title: "Amazon blocked Meta's Muse agent from shopping on Amazon.com, citing its Conditions of Use"
     how: bot_wall
     who: user_agents
+    sector: shopping
     status: ongoing
     sources:
       - https://www.geekwire.com/2026/amazon-blocks-metas-muse-ai-assistant-in-new-standoff-over-agentic-shopping/
       - https://www.bloomberg.com/news/articles/2026-09-21/amazon-blocks-meta-s-muse-ai-agent-from-its-retail-site
+  - date: 2026-08-24
+    service: folha.uol.com.br
+    title: "Folha de S.Paulo sued Perplexity, alleging it ignored or circumvented anti-scraping measures and the paywall"
+    how: legal
+    who: ai_search
+    sector: news
+    status: ongoing
+    sources:
+      - https://olhardigital.com.br/2026/08/24/pro/folha-de-s-paulo-entra-com-processo-contra-perplexity/
+      - https://fastcompanybrasil.com/news/folha-processa-perplexity-uso-reportagens-quebra-paywall/
   - date: 2026-07-01
     service: cloudflare.com
     title: "Cloudflare announced defaults from Sept 15 that block mixed-use AI crawlers on pages with ads"
     how: bot_wall
     who: ai_crawlers
+    sector: tech
     status: ongoing
     sources:
       - https://techcrunch.com/2026/07/01/cloudflares-new-policy-pushes-ai-companies-to-pay-for-publishers-content/
@@ -143,14 +229,44 @@ incidents:
     title: "Reuters switched its robots.txt to block bots by default, allowing only an approved list"
     how: robots_txt
     who: all_automation
+    sector: news
     status: ongoing
     sources:
       - https://digiday.com/media/reuters-and-time-adopt-bot-blocking-whitelists-to-rein-in-ai-crawlers/
+  - date: 2026-04-29
+    service: sap.com
+    title: "SAP's new API policy was reported to restrict third-party AI agents to SAP-endorsed ways of calling its APIs"
+    how: api
+    who: user_agents
+    sector: tech
+    status: ongoing
+    sources:
+      - https://www.theregister.com/2026/04/29/new_sap_api_policy_provokes/
+      - https://www.techzine.eu/blogs/applications/141323/sap-blocks-external-ai-agents-salesforce-and-servicenow-dont/
+  - date: 2026-04-29
+    service: daangn.com
+    title: "Danggeun's robots.txt was reported to block more than 40 named bots, including OpenAI and Anthropic crawlers"
+    how: robots_txt
+    who: ai_crawlers
+    sector: shopping
+    status: ongoing
+    sources:
+      - https://byline.network/2026/04/27_1928774/
+  - date: 2026-03-10
+    service: xiaohongshu.com
+    title: "Xiaohongshu banned accounts run through AI hosting tools that post and interact automatically"
+    how: terms
+    who: user_agents
+    sector: social
+    status: ongoing
+    sources:
+      - https://www.thepaper.cn/newsDetail_forward_32747698
   - date: 2026-03-09
     service: amazon.com
     title: "Court granted Amazon an injunction barring Perplexity's Comet agent from password-protected Amazon accounts"
     how: legal
     who: user_agents
+    sector: shopping
     status: reversed
     sources:
       - https://www.geekwire.com/2026/03/10/judge-blocks-perplexitys-ai-bot-from-shopping-on-amazon-in-early-test-of-agentic-commerce/
@@ -160,6 +276,7 @@ incidents:
     title: "eBay updated its user agreement to ban buy-for-me agents and LLM-driven bots without permission"
     how: terms
     who: user_agents
+    sector: shopping
     status: ongoing
     sources:
       - https://www.theregister.com/2026/01/22/ebay_updates_legalese_to_ban/
@@ -169,6 +286,7 @@ incidents:
     title: "eBay added a robots.txt policy prohibiting buy-for-me agents and LLM-driven bots"
     how: robots_txt
     who: user_agents
+    sector: shopping
     status: ongoing
     sources:
       - https://www.modernretail.co/technology/ebay-adds-new-ai-agent-policy-to-its-website/
@@ -177,6 +295,7 @@ incidents:
     title: "The New York Times sued Perplexity, alleging its crawlers ignored robots.txt and evaded a hard block"
     how: legal
     who: ai_search
+    sector: news
     status: ongoing
     sources:
       - https://www.axios.com/2025/12/05/nyt-sues-perplexity-for-copyright-infringement
@@ -186,15 +305,26 @@ incidents:
     title: "Alipay and other Chinese apps restricted ByteDance's Doubao phone agent days after its launch"
     how: bot_wall
     who: user_agents
+    sector: finance
     status: ongoing
     sources:
       - https://eu.36kr.com/en/p/3580978646121604
       - https://www.techedt.com/bytedance-faces-growing-resistance-as-chinese-apps-block-its-ai-driven-smartphone
+  - date: 2025-12-01
+    service: mainichi.jp
+    title: "Kyodo, Mainichi and Sankei sent Perplexity protest letters over article collection that ignored robots.txt"
+    how: legal
+    who: ai_search
+    sector: news
+    status: ongoing
+    sources:
+      - https://www.watch.impress.co.jp/docs/news/2067837.html
   - date: 2025-11-21
     service: amazon.com
     title: "Amazon's robots.txt added blocks on OpenAI's ChatGPT-User and OAI-SearchBot"
     how: robots_txt
     who: ai_search
+    sector: shopping
     status: ongoing
     sources:
       - https://www.modernretail.co/technology/amazon-quietly-blocks-more-of-openais-chatgpt-web-crawlers-from-accessing-its-site/
@@ -203,6 +333,7 @@ incidents:
     title: "Amazon sued Perplexity over its Comet browser agent shopping on Amazon"
     how: legal
     who: user_agents
+    sector: shopping
     status: ongoing
     sources:
       - https://www.bloomberg.com/news/articles/2025-11-04/amazon-demands-perplexity-stop-ai-agent-from-making-purchases
@@ -212,6 +343,7 @@ incidents:
     title: "Reddit sued Perplexity, SerpApi, Oxylabs and AWMProxy over scraping Reddit content via Google results"
     how: legal
     who: ai_search
+    sector: social
     status: ongoing
     sources:
       - https://www.bloomberg.com/news/articles/2025-10-22/reddit-sues-perplexity-others-over-alleged-data-scraping
@@ -221,6 +353,7 @@ incidents:
     title: "WhatsApp changed its Business API terms to bar general-purpose AI chatbots from 15 January 2026"
     how: api
     who: user_agents
+    sector: social
     status: ongoing
     sources:
       - https://techcrunch.com/2025/10/18/whatssapp-changes-its-terms-to-bar-general-purpose-chatbots-from-its-platform/
@@ -230,6 +363,7 @@ incidents:
     title: "Cloudflare added ai-train=no content signals to the robots.txt it manages for 3.8M+ domains"
     how: robots_txt
     who: ai_crawlers
+    sector: tech
     status: ongoing
     sources:
       - https://blog.cloudflare.com/content-signals-policy/
@@ -238,6 +372,7 @@ incidents:
     title: "Nikkei and Asahi Shimbun sued Perplexity in Tokyo, alleging it ignored robots.txt and copied their articles"
     how: legal
     who: ai_search
+    sector: news
     status: ongoing
     sources:
       - https://www.theregister.com/2025/08/26/perplexity_asahi_nikkei_lawsuits/
@@ -247,15 +382,45 @@ incidents:
     title: "Amazon added six more AI crawlers, including Meta, Google, Huawei and Mistral bots, to its robots.txt blocks"
     how: robots_txt
     who: ai_crawlers
+    sector: shopping
     status: ongoing
     sources:
       - https://www.modernretail.co/technology/amazon-expands-its-fight-to-keep-ai-bots-off-its-e-commerce-site/
       - https://digiday.com/media/amazon-quietly-blocks-ai-bots-from-meta-google-huawei-and-more/
+  - date: 2025-08-20
+    service: naver.com
+    title: "Naver extended its robots.txt block on foreign AI crawlers and real-time AI retrieval to all its services"
+    how: robots_txt
+    who: ai_crawlers
+    sector: tech
+    status: ongoing
+    sources:
+      - https://v.daum.net/v/20250820050157767
+  - date: 2025-08-20
+    service: folha.uol.com.br
+    title: "Folha de S.Paulo sued OpenAI, alleging its bots accessed the site daily and got around its blocking mechanisms"
+    how: legal
+    who: ai_search
+    sector: news
+    status: reversed
+    sources:
+      - https://olhardigital.com.br/2025/08/22/pro/folha-de-s-paulo-processa-openai-saiba-quais-sao-as-acusacoes/
+      - https://olhardigital.com.br/2026/05/25/pro/uol-e-folha-fecham-acordo-inedito-com-openai-para-fornecer-conteudo-ao-chatgpt/
+  - date: 2025-08-15
+    service: codeberg.org
+    title: "Codeberg put Anubis proof-of-work checks in front of its code forge to keep out AI crawlers"
+    how: bot_wall
+    who: ai_crawlers
+    sector: tech
+    status: ongoing
+    sources:
+      - https://www.theregister.com/2025/08/15/codeberg_beset_by_ai_bots/
   - date: 2025-08-11
     service: reddit.com
     title: "Reddit limited the Wayback Machine to its homepage, citing AI companies scraping Reddit via the archive"
     how: bot_wall
     who: ai_crawlers
+    sector: social
     status: ongoing
     sources:
       - https://www.engadget.com/social-media/reddit-is-restricting-its-availability-to-the-internet-archives-wayback-machine-170035482.html
@@ -265,6 +430,7 @@ incidents:
     title: "Cloudflare delisted Perplexity as a verified bot and blocked its undeclared stealth crawlers"
     how: bot_wall
     who: ai_search
+    sector: tech
     status: ongoing
     sources:
       - https://blog.cloudflare.com/perplexity-is-using-stealth-undeclared-crawlers-to-evade-website-no-crawl-directives/
@@ -274,6 +440,7 @@ incidents:
     title: "Amazon updated its site code to keep out Google's AI shopping agents, including Project Mariner"
     how: robots_txt
     who: user_agents
+    sector: shopping
     status: ongoing
     sources:
       - https://www.pymnts.com/?p=2878285
@@ -283,6 +450,7 @@ incidents:
     title: "Shopify's default storefront robots.txt began disallowing buy-for-me agents and checkout without human review"
     how: robots_txt
     who: user_agents
+    sector: shopping
     status: ongoing
     sources:
       - https://www.modernretail.co/technology/shopify-has-quietly-set-boundaries-for-buy-for-me-ai-bots-on-merchant-sites/
@@ -291,6 +459,7 @@ incidents:
     title: "Cloudflare began blocking AI crawlers by default for new domains and launched a pay per crawl beta"
     how: bot_wall
     who: ai_crawlers
+    sector: tech
     status: ongoing
     sources:
       - https://blog.cloudflare.com/content-independence-day-no-ai-crawl-without-compensation/
@@ -300,15 +469,27 @@ incidents:
     title: "BBC threatened Perplexity with legal action, saying it kept scraping despite robots.txt blocks"
     how: legal
     who: ai_search
+    sector: news
     status: ongoing
     sources:
       - https://www.thestar.com.my/tech/tech-news/2025/06/20/bbc-threatens-legal-action-against-ai-start-up-perplexity-over-content-scraping-ft-reports
       - https://www.neowin.net/news/bbc-threatens-perplexity-with-legal-action-over-content-scraping/
+  - date: 2025-06-17
+    service: mastodon.social
+    title: "Mastodon's new mastodon.social terms banned scraping user data for LLM training; the terms were later withdrawn"
+    how: terms
+    who: ai_crawlers
+    sector: social
+    status: reversed
+    sources:
+      - https://techcrunch.com/2025/06/17/mastodon-updates-its-terms-to-prohibit-ai-model-training/
+      - https://tech.eu/2025/09/19/from-brussels-to-blois-mastodon-turns-commercial-partnerships-into-paid-services/
   - date: 2025-06-05
     service: x.com
     title: "X changed its developer agreement to bar using the X API or content to train foundation models"
     how: terms
     who: ai_crawlers
+    sector: social
     status: ongoing
     sources:
       - https://techcrunch.com/2025/06/05/x-changes-its-terms-to-bar-training-of-ai-models-using-its-content
@@ -317,6 +498,7 @@ incidents:
     title: "Reddit sued Anthropic, alleging its bots accessed Reddit over 100,000 times despite robots.txt"
     how: legal
     who: ai_crawlers
+    sector: social
     status: ongoing
     sources:
       - https://www.theregister.com/2025/06/05/reddit_sues_anthropic_over_ai/
@@ -326,15 +508,27 @@ incidents:
     title: "Slack changed API terms and rate limits, stopping AI apps like Glean from bulk-indexing and storing messages"
     how: api
     who: ai_search
+    sector: tech
     status: ongoing
     sources:
       - https://docs.slack.dev/changelog/2025/05/29/rate-limit-changes-for-non-marketplace-apps
       - https://www.investing.com/news/stock-market-news/salesforce-blocks-ai-rivals-from-using-slack-data-the-information-reports-4090005
+  - date: 2025-03-26
+    service: kde.org
+    title: "KDE put its GitLab behind Anubis proof-of-work checks after AI scrapers knocked it offline"
+    how: bot_wall
+    who: ai_crawlers
+    sector: tech
+    status: ongoing
+    sources:
+      - https://tech.slashdot.org/story/25/03/26/016244
+      - https://incidentdatabase.ai/cite/1001/
   - date: 2025-03-19
     service: cloudflare.com
     title: "Cloudflare launched AI Labyrinth, serving decoy pages to AI crawlers that ignore no-crawl directives"
     how: bot_wall
     who: ai_crawlers
+    sector: tech
     status: ongoing
     sources:
       - https://blog.cloudflare.com/ai-labyrinth/
@@ -344,6 +538,7 @@ incidents:
     title: "SourceHut blocked several cloud providers, including GCP and Azure, over aggressive LLM crawler traffic"
     how: bot_wall
     who: ai_crawlers
+    sector: tech
     status: ongoing
     sources:
       - https://status.sr.ht/issues/2025-03-17-git.sr.ht-llms/
@@ -353,6 +548,7 @@ incidents:
     title: "Triplegangers blocked OpenAI's GPTBot via robots.txt and Cloudflare after the bot overloaded its site"
     how: robots_txt
     who: ai_crawlers
+    sector: shopping
     status: ongoing
     sources:
       - https://techcrunch.com/2025/01/10/how-openais-bot-crushed-this-seven-person-companys-web-site-like-a-ddos-attack

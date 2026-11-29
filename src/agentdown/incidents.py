@@ -29,8 +29,9 @@ WHO = {
     "user_agents": "agents acting for users",
     "all_automation": "all automation",
 }
+SECTORS = ("shopping", "finance", "news", "travel", "social", "tech")  # chart order
 STATUSES = ("ongoing", "reversed")
-FIELDS = {"date", "service", "title", "how", "who", "status", "sources"}
+FIELDS = {"date", "service", "title", "how", "who", "sector", "status", "sources"}
 
 
 @dataclass(frozen=True)
@@ -41,6 +42,7 @@ class Incident:
     title: str
     how: str
     who: str
+    sector: str
     status: str
     sources: tuple[str, ...]
 
@@ -64,7 +66,7 @@ def _incident(i: int, raw: object) -> Incident:
     title = " ".join(str(raw.get("title") or "").split())
     if not title or len(title) > MAX_TITLE:
         raise _fail(where, f"needs a title of at most {MAX_TITLE} characters")
-    for key, allowed in (("how", HOW), ("who", WHO), ("status", STATUSES)):
+    for key, allowed in (("how", HOW), ("who", WHO), ("sector", SECTORS), ("status", STATUSES)):
         if raw.get(key) not in allowed:
             raise _fail(where, f"{key} must be one of {', '.join(allowed)}")
     sources = raw.get("sources")
@@ -81,6 +83,7 @@ def _incident(i: int, raw: object) -> Incident:
         title,
         raw["how"],
         raw["who"],
+        raw["sector"],
         raw["status"],
         tuple(sources),
     )

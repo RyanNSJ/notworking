@@ -295,7 +295,8 @@ def test_lookups_page_lists_listed_lookups_newest_first(
 
 def test_tracker_lists_incidents_newest_first_and_filters(client: TestClient) -> None:
     html = client.get("/tracker").text
-    assert "3 entries since August 2026" in html
+    assert "3 entries, newest first" in html and "as last reported" not in html
+    assert 'class="s-shopping"' in html and "Sep 2026: 1 entry (shopping 1)" in html
     assert html.index("2026-09-15") < html.index("2026-08-01")
     assert '<a href="/service/xyz.com">xyz.com</a>' in html  # listed services link
     assert 'href="/service/unlisted.example"' not in html
@@ -306,6 +307,9 @@ def test_tracker_lists_incidents_newest_first_and_filters(client: TestClient) ->
     filtered = client.get("/tracker", params={"how": "terms", "who": "bogus"}).text
     assert "1 entry, newest first" in filtered and "ban AI agents" in filtered
     assert "blocked AI crawlers" not in filtered
+    by_sector = client.get("/tracker", params={"sector": "news", "how": "robots_txt"}).text
+    assert "1 entry, newest first" in by_sector and "blocked AI crawlers" in by_sector
+    assert 'href="/tracker?how=robots_txt&amp;sector=tech"' in by_sector  # filters combine
 
 
 def test_service_page_shows_its_incidents(client: TestClient) -> None:
@@ -322,4 +326,5 @@ def test_tracker_feed_csv_and_sitemap(client: TestClient) -> None:
     rows = list(csv.DictReader(io.StringIO(client.get("/dataset/incidents.csv").text)))
     assert [r["service"] for r in rows] == ["xyz.com", "unlisted.example", "unlisted.example"]
     assert rows[1]["sources"] == "https://news.example/a;https://blog.unlisted.example/b"
+    assert rows[1]["sector"] == "news"
     assert f"{PUBLIC_URL}/tracker</loc>" in client.get("/sitemap.xml").text

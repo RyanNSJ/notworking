@@ -5,6 +5,7 @@ incidents:
     title: XYZ began challenging AI browser agents at checkout
     how: bot_wall
     who: user_agents
+    sector: shopping
     status: ongoing
     sources: [https://www.news.example/xyz-agents]
   - date: 2026-08-01
@@ -12,6 +13,7 @@ incidents:
     title: Unlisted blocked AI crawlers in robots.txt
     how: robots_txt
     who: ai_crawlers
+    sector: news
     status: reversed
     sources: [https://news.example/a, https://blog.unlisted.example/b]
   - date: 2026-08-01
@@ -19,5 +21,6 @@ incidents:
     title: Unlisted changed its terms to ban AI agents
     how: terms
     who: user_agents
+    sector: tech
     status: ongoing
     sources: [https://news.example/c]

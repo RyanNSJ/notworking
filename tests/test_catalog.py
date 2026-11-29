@@ -140,7 +140,10 @@ def test_repo_incidents_are_valid() -> None:
     assert load_incidents(Path(__file__).parent.parent / "catalog" / "incidents.yaml")
 
 
-GOOD = "date: 2026-01-01, service: a.com, title: t, how: terms, who: ai_crawlers, status: ongoing"
+GOOD = (
+    "date: 2026-01-01, service: a.com, title: t, how: terms, who: ai_crawlers, sector: tech, "
+    "status: ongoing"
+)
 
 
 @pytest.mark.parametrize(

@@ -13,7 +13,7 @@ from collections import Counter
 from collections.abc import Sequence
 from dataclasses import dataclass
 from pathlib import Path
-from urllib.parse import urlsplit
+from urllib.parse import urlencode, urlsplit
 
 from fastapi import APIRouter, Request
 from fastapi.responses import HTMLResponse, Response
@@ -23,7 +23,7 @@ from markupsafe import Markup, escape
 from agentdown import detector, publish, store
 from agentdown.catalog import AccessPath, Service
 from agentdown.detector import ISSUES, LEVELS, MANY, NONE
-from agentdown.incidents import HOW, WHO
+from agentdown.incidents import HOW, SECTORS, WHO
 from agentdown.service import AppState
 from agentdown.store import DAY_BUCKETS, DayActivity, PathCounts
 
@@ -212,30 +212,78 @@ def _host(url: str) -> str:
     return (urlsplit(url).hostname or url).removeprefix("www.")
 
 
+def stack_svg(months: list[tuple[dt.date, Counter[str]]], *, height: int = 100) -> Markup:
+    """One column per month, stacked by sector in SECTORS order, a 2px gap between segments.
+    Each column carries a native tooltip with its counts."""
+    width, top = 480, max(3, *(sum(c.values()) for _, c in months))
+    bw, unit = width / len(months), (height - 2) / top
+    cols = []
+    for i, (month, counts) in enumerate(months):
+        x, y = i * bw + 1, float(height)
+        segs = []
+        for sector in SECTORS:
+            if n := counts[sector]:
+                h = n * unit
+                segs.append(
+                    f'<rect class="s-{sector}" x="{x:.1f}" y="{y - h + 2:.1f}" '
+                    f'width="{max(1.0, bw - 2):.1f}" height="{max(1.0, h - 2):.1f}"/>'
+                )
+                y -= h
+        total = sum(counts.values())
+        detail = ", ".join(f"{s} {counts[s]}" for s in SECTORS if counts[s])
+        tip = f"{month.strftime('%b %Y')}: {total} entr{'y' if total == 1 else 'ies'}"
+        tip += f" ({detail})" if detail else ""
+        cols.append(
+            f'<g><title>{escape(tip)}</title><rect class="hit" x="{i * bw:.1f}" y="0" '
+            f'width="{bw:.1f}" height="{height}"/>{"".join(segs)}</g>'
+        )
+    return Markup(
+        f'<svg class="bars" viewBox="0 0 {width} {height}" preserveAspectRatio="none" '
+        f'role="img" aria-label="Entries per month by sector; the table below lists them">'
+        f"{''.join(cols)}</svg>"
+    )
+
+
 @router.api_route("/tracker", methods=["GET", "HEAD"])
-def tracker(request: Request, how: str = "", who: str = "") -> HTMLResponse:
+def tracker(request: Request, how: str = "", who: str = "", sector: str = "") -> HTMLResponse:
     """News reports of services blocking AI bots or agents (D76), filtered by one label each."""
     state: AppState = request.app.state
     everything = state.incidents
-    how, who = (how if how in HOW else ""), (who if who in WHO else "")
-    shown = [x for x in everything if how in ("", x.how) and who in ("", x.who)]
-    months: list[tuple[dt.date, int]] = []
+    chosen = {
+        "how": how if how in HOW else "",
+        "who": who if who in WHO else "",
+        "sector": sector if sector in SECTORS else "",
+    }
+    shown = [x for x in everything if all(v in ("", getattr(x, k)) for k, v in chosen.items())]
+    months: list[tuple[dt.date, Counter[str]]] = []
     if everything:
-        per_month = Counter(x.date.replace(day=1) for x in shown)
+        per_month: dict[dt.date, Counter[str]] = {}
+        for x in shown:
+            per_month.setdefault(x.date.replace(day=1), Counter())[x.sector] += 1
         month, last = everything[-1].date.replace(day=1), state.clock.now().date().replace(day=1)
         while month <= last:
-            months.append((month, per_month[month]))
+            months.append((month, per_month.get(month, Counter())))
             month = (month + dt.timedelta(days=32)).replace(day=1)
+
+    def link(**change: str) -> str:
+        query = {k: v for k, v in (chosen | change).items() if v}
+        return "/tracker" + (f"?{urlencode(query)}" if query else "")
+
+    def count(key: str, value: str) -> int:
+        return sum(getattr(x, key) == value for x in everything)
+
     return _page(
         request,
         "tracker.html",
         incidents=shown,
         total=len(everything),
+        chart=stack_svg(months) if months else None,
         months=months,
-        how=how,
-        who=who,
-        hows={k: (v, sum(x.how == k for x in everything)) for k, v in HOW.items()},
-        whos={k: (v, sum(x.who == k for x in everything)) for k, v in WHO.items()},
+        chosen=chosen,
+        link=link,
+        hows={k: (v, count("how", k)) for k, v in HOW.items()},
+        whos={k: (v, count("who", k)) for k, v in WHO.items()},
+        sectors={k: count("sector", k) for k in SECTORS},
         services=state.catalog.by_id,
         host=_host,
     )
@@ -251,7 +299,7 @@ def tracker_feed(request: Request) -> Response:
         f"<title>{escape(x.service)}: {escape(x.title)}</title>"
         f"<updated>{x.date.isoformat()}T00:00:00Z</updated>"
         f'<link href="{escape(url)}/tracker#{escape(x.anchor)}"/>'
-        f"<summary>{escape(HOW[x.how])}, {escape(WHO[x.who])}. Source: "
+        f"<summary>{escape(x.sector)}; {escape(HOW[x.how])}, {escape(WHO[x.who])}. Source: "
         f"{escape(', '.join(x.sources))}</summary></entry>"
         for x in state.incidents
     )
@@ -398,8 +446,17 @@ def incidents_csv(request: Request) -> Response:
     """The tracker's entries, newest first (D76)."""
     state: AppState = request.app.state
     rows: list[list[object]] = [
-        [x.date.isoformat(), x.service, x.title, x.how, x.who, x.status, ";".join(x.sources)]
+        [
+            x.date.isoformat(),
+            x.service,
+            x.title,
+            x.how,
+            x.who,
+            x.sector,
+            x.status,
+            ";".join(x.sources),
+        ]
         for x in state.incidents
     ]
-    header = ["date", "service", "title", "how", "who", "status", "sources"]
+    header = ["date", "service", "title", "how", "who", "sector", "status", "sources"]
     return _csv(rows, header, "notworking-incidents.csv")
