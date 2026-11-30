@@ -22,6 +22,17 @@
 .news td { padding: .6rem .75rem .6rem 0; border-bottom: 1px solid var(--line); vertical-align: top; font-size: .88rem; }
 .news td.mono { font-size: .8rem; white-space: nowrap; }
 .news tr:target { background: var(--code); }
+/* Phone: each row becomes a card (date and service, title and tags, sources). */
+@media (max-width: 640px) {
+  .news thead { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+  .news, .news tbody, .news tr, .news td { display: block; }
+  .news tr { padding: .75rem 0; border-bottom: 1px solid var(--line); }
+  .news td { border: 0; padding: 0; }
+  .news td.mono { display: inline-block; margin: 0 .75rem .3rem 0; }
+  .news td.small { margin-top: .3rem; }
+  .news td.small br { display: none; }
+  .news td.small a { margin-right: .75rem; }
+}
 .tags { font: .74rem/1.5 var(--mono); color: var(--muted); display: flex; align-items: center; gap: .35rem; flex-wrap: wrap; }
 .cta { border: 1px solid var(--line); border-radius: 4px; padding: .9rem 1rem; display: grid; gap: .5rem; }
 {% endblock %}
