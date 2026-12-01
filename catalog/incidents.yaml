@@ -7,6 +7,16 @@
 #   status: ongoing | reversed (as last reported)
 version: 1
 incidents:
+  - date: 2026-11-30
+    service: coupang.com
+    title: "Coupang changed its AI policy so AI agents, bots and crawlers need prior written approval to access it, from 4 Dec"
+    how: terms
+    who: user_agents
+    sector: shopping
+    status: ongoing
+    sources:
+      - https://www.etoday.co.kr/news/view/2654280
+      - https://zdnet.co.kr/view/?no=20261130175238
   - date: 2026-11-24
     service: wsj.com
     title: "Dow Jones set WSJ, Barron's and MarketWatch robots.txt to refuse all bots except an allowlist of 60+"
@@ -17,6 +27,35 @@ incidents:
     sources:
       - https://www.niemanlab.org/2026/11/the-wall-street-journal-joins-growing-list-of-publishers-disallowing-bots-by-default/
       - https://ppc.land/wall-street-journal-tells-all-bots-to-keep-out-except-more-than-60/
+  - date: 2026-11-23
+    service: daum.net
+    title: "Daum's news site added robots.txt rules blocking GPTBot, ClaudeBot, ChatGPT-User and other AI crawlers and agents"
+    how: robots_txt
+    who: ai_crawlers
+    sector: news
+    status: ongoing
+    sources:
+      - https://www.journalist.or.kr/news/article.html?no=62140
+      - https://v.daum.net/robots.txt
+  - date: 2026-11-22
+    service: google.com
+    title: "Google's robots.txt was reported to bar 41 AI training crawlers, including GPTBot and ClaudeBot, from Google Maps"
+    how: robots_txt
+    who: ai_crawlers
+    sector: tech
+    status: ongoing
+    sources:
+      - https://ppc.land/google-blocks-41-ai-crawlers-from-maps-in-its-own-robots-txt/
+      - https://www.google.com/robots.txt
+  - date: 2026-11-18
+    service: depop.com
+    title: "Depop's new US terms were reported to bar buy-for-me agents and LLM-driven bots without permission from 1 Jan 2027"
+    how: terms
+    who: user_agents
+    sector: shopping
+    status: ongoing
+    sources:
+      - https://www.valueaddedresource.net/depop-us-terms-january-2027/
   - date: 2026-11-17
     service: hetzner.com
     title: "Hetzner was reported to block GPTBot, ClaudeBot and other crawlers by default on its web hosting and managed servers"
@@ -147,6 +186,16 @@ incidents:
       - https://www.yicai.com/news/103393570.html
       - https://news.pedaily.cn/202610/570276.shtml
   - date: 2026-10-13
+    service: williams-sonoma.com
+    title: "Williams-Sonoma updated its terms to bar customers' AI agents from accounts and checkout without written permission"
+    how: terms
+    who: user_agents
+    sector: shopping
+    status: ongoing
+    sources:
+      - https://www.kqed.org/news/12104266/too-many-bots-in-the-kitchen-williams-sonoma-bans-ai-shoppers
+      - https://superpowerdaily.com/posts/williams-sonoma-bars-ai-shopping-agents-without-its-written-permission
+  - date: 2026-10-13
     service: chase.com
     title: "JPMorgan Chase said it blocks outside AI agents from operating retail customer accounts"
     how: bot_wall
@@ -165,6 +214,16 @@ incidents:
     status: ongoing
     sources:
       - https://techcrunch.com/2026/10/06/the-next-hurdle-for-ai-agents-getting-websites-to-let-them-in/
+  - date: 2026-10-05
+    service: kohls.com
+    title: "Kohl's told The Wall Street Journal it does not let AI agents make purchases on its site"
+    how: terms
+    who: user_agents
+    sector: shopping
+    status: ongoing
+    sources:
+      - https://www.pymnts.com/?p=4277925
+      - https://www.cnbc.com/2026/11/01/jpmorgan-amazon-ai-agents-meta-muse.html
   - date: 2026-09-30
     service: reddit.com
     title: "Reddit announced it will end RSS feeds and close public API access, citing large-scale scraping"
