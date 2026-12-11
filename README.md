@@ -35,6 +35,8 @@ npx skills add RyanNSJ/notworking
 
 Or point any MCP client at `https://notworking.io/mcp` (streamable HTTP, no sign-in).
 
+The Claude Code plugin also has a hook: when WebFetch gets a 403 or 429 from a public site, it reports the host anonymously (the host and `bot_block` only) and tells the agent. Set `NOTWORKING_AUTO_REPORT=0` to turn it off.
+
 ## Development
 
 Requires [uv](https://docs.astral.sh/uv/).

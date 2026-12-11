@@ -13,5 +13,6 @@
       "type": "http",
       "url": "https://notworking.io/mcp"
     }
-  }
+  },
+  "hooks": "./hooks/claude-code.json"
 }
