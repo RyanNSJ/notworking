@@ -7,6 +7,27 @@
 #   status: ongoing | reversed (as last reported)
 version: 1
 incidents:
+  - date: 2026-12-02
+    service: naver.com
+    title: "Naver blocked the AI agent Pickle from logging in to Naver accounts, after earlier barring it from posting reviews"
+    how: bot_wall
+    who: user_agents
+    sector: tech
+    status: ongoing
+    sources:
+      - https://byline.network/2026/12/03_3918374/
+      - https://newsis.com/view/NISX20261203_0003895018
+      - https://www.koreatimes.co.kr/business/companies/20261204/why-naver-coupang-block-gmarket-ssg-embrace-ai-agent-shopping
+  - date: 2026-11-30
+    service: musinsa.com
+    title: "Musinsa added a bot check and made experience-group sign-ups app-only to keep out AI agents; it also blocks Pickle"
+    how: bot_wall
+    who: user_agents
+    sector: shopping
+    status: ongoing
+    sources:
+      - https://www.etnews.com/20261130000307
+      - https://newsis.com/view/NISX20261203_0003895018
   - date: 2026-11-30
     service: coupang.com
     title: "Coupang changed its AI policy so AI agents, bots and crawlers need prior written approval to access it, from 4 Dec"
@@ -56,6 +77,16 @@ incidents:
     status: ongoing
     sources:
       - https://www.valueaddedresource.net/depop-us-terms-january-2027/
+  - date: 2026-11-18
+    service: pnc.com
+    title: "PNC's new terms bar giving AI agents logins and bar agents from making payments unless PNC permits, from 19 Dec"
+    how: terms
+    who: user_agents
+    sector: finance
+    status: ongoing
+    sources:
+      - https://www.foxnews.com/tech/banks-warn-ai-agents-could-leave-you-paying-mistakes.amp
+      - https://www.pnc.com/content/dam/digital-assets/en/documents/digital_services_agreement_UPDATE.pdf
   - date: 2026-11-17
     service: hetzner.com
     title: "Hetzner was reported to block GPTBot, ClaudeBot and other crawlers by default on its web hosting and managed servers"

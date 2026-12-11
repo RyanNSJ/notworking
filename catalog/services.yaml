@@ -519,6 +519,7 @@ services:
       - id: com.aftership.mcp/tracking-public
         type: mcp
         description: aftership.com's remote MCP server.
+        no_longer_working_since: 2026-12-11
 
 
   - id: agendapro.com
@@ -1283,6 +1284,9 @@ services:
     paths:
       - id: answerthis.io
         description: The answerthis.io website.
+      - id: io.answerthis/mcp
+        type: mcp
+        description: answerthis.io's remote MCP server.
 
 
   - id: anthropic.com
@@ -3049,6 +3053,9 @@ services:
   - id: bolna.ai
     name: bolna.ai
     paths:
+      - id: ai.bolna.mcp/server
+        type: mcp
+        description: bolna.ai's remote MCP server.
       - id: bolna.ai
         description: The bolna.ai website.
 
@@ -3890,6 +3897,9 @@ services:
   - id: cartesia.ai
     name: Cartesia
     paths:
+      - id: ai.cartesia/mcp
+        type: mcp
+        description: Cartesia's remote MCP server.
       - id: cartesia.ai
         description: The Cartesia website.
 
@@ -5332,6 +5342,9 @@ services:
   - id: constructable.ai
     name: constructable.ai
     paths:
+      - id: ai.constructable/constructable
+        type: mcp
+        description: constructable.ai's remote MCP server.
       - id: constructable.ai
         description: The constructable.ai website.
 
@@ -5933,6 +5946,9 @@ services:
   - id: cultureamp.com
     name: Culture Amp
     paths:
+      - id: com.cultureamp/mcp
+        type: mcp
+        description: Culture Amp's remote MCP server.
       - id: cultureamp.com
         description: The Culture Amp website.
 
@@ -6376,6 +6392,9 @@ services:
     name: DeepL
     daily: true
     paths:
+      - id: com.deepl/deepl
+        type: mcp
+        description: DeepL's remote MCP server.
       - id: deepl.com
         description: The DeepL website.
 
@@ -7793,6 +7812,9 @@ services:
     name: Evernote
     daily: true
     paths:
+      - id: com.evernote/mcp
+        type: mcp
+        description: Evernote's remote MCP server.
       - id: evernote.com
         description: The Evernote website.
 
@@ -9531,6 +9553,9 @@ services:
     paths:
       - id: getstream.io
         description: The Stream website.
+      - id: io.getstream/stream
+        type: mcp
+        description: Stream's remote MCP server.
 
 
   - id: getstructured.ai
@@ -10868,13 +10893,6 @@ services:
         description: The hiretual.com website.
 
 
-  - id: hiro.is
-    name: hiro.is
-    paths:
-      - id: hiro.is
-        description: The hiro.is website.
-
-
   - id: hiro.so
     name: hiro.so
     paths:
@@ -11756,6 +11774,9 @@ services:
   - id: inth.com
     name: inth.com
     paths:
+      - id: com.inth/inth
+        type: mcp
+        description: inth.com's remote MCP server.
       - id: inth.com
         description: The inth.com website.
 
@@ -12483,6 +12504,9 @@ services:
   - id: karumi.ai
     name: karumi.ai
     paths:
+      - id: ai.karumi/site
+        type: mcp
+        description: karumi.ai's remote MCP server.
       - id: karumi.ai
         description: The karumi.ai website.
 
@@ -13303,6 +13327,9 @@ services:
   - id: lemonslice.com
     name: lemonslice.com
     paths:
+      - id: com.lemonslice/docs
+        type: mcp
+        description: lemonslice.com's remote MCP server.
       - id: lemonslice.com
         description: The lemonslice.com website.
 
@@ -13346,6 +13373,9 @@ services:
   - id: leonardo.ai
     name: Leonardo
     paths:
+      - id: ai.leonardo/leonardo-mcp
+        type: mcp
+        description: Leonardo's remote MCP server.
       - id: leonardo.ai
         description: The Leonardo website.
 
@@ -14131,6 +14161,9 @@ services:
   - id: magelegal.com
     name: magelegal.com
     paths:
+      - id: com.magelegal/dataroom
+        type: mcp
+        description: magelegal.com's remote MCP server.
       - id: magelegal.com
         description: The magelegal.com website.
 
@@ -14968,6 +15001,9 @@ services:
       - id: com.microsoft/microsoft-learn-mcp
         type: mcp
         description: microsoft.com's remote MCP server (microsoft-learn-mcp).
+      - id: com.microsoft/perception
+        type: mcp
+        description: microsoft.com's remote MCP server.
       - id: com.microsoft/sentinel-data-exploration
         type: mcp
         description: microsoft.com's remote MCP server (sentinel-data-exploration).
@@ -18969,6 +19005,9 @@ services:
   - id: printify.com
     name: Printify
     paths:
+      - id: com.printify.mcp/printify
+        type: mcp
+        description: Printify's remote MCP server.
       - id: printify.com
         description: The Printify website.
 
@@ -20568,6 +20607,9 @@ services:
     paths:
       - id: roame.travel
         description: The roame.travel website.
+      - id: travel.roame/roame
+        type: mcp
+        description: roame.travel's remote MCP server.
 
 
   - id: roark.ai
@@ -21771,6 +21813,9 @@ services:
   - id: shiphero.com
     name: shiphero.com
     paths:
+      - id: com.shiphero/mcp
+        type: mcp
+        description: shiphero.com's remote MCP server.
       - id: shiphero.com
         description: The shiphero.com website.
 
@@ -22073,6 +22118,9 @@ services:
   - id: sim.ai
     name: sim.ai
     paths:
+      - id: ai.sim/sim
+        type: mcp
+        description: sim.ai's remote MCP server.
       - id: sim.ai
         description: The sim.ai website.
 
@@ -24484,6 +24532,7 @@ services:
     paths:
       - id: tencent.com
         description: The tencent.com website.
+        url: https://www.tencent.com/
 
 
   - id: tenderd.com
@@ -25200,6 +25249,9 @@ services:
   - id: trackingplan.com
     name: trackingplan.com
     paths:
+      - id: com.trackingplan/mcp
+        type: mcp
+        description: trackingplan.com's remote MCP server.
       - id: trackingplan.com
         description: The trackingplan.com website.
 
@@ -27917,6 +27969,9 @@ services:
   - id: withsherpa.ai
     name: withsherpa.ai
     paths:
+      - id: ai.withsherpa/sherpa
+        type: mcp
+        description: withsherpa.ai's remote MCP server.
       - id: withsherpa.ai
         description: The withsherpa.ai website.
 
