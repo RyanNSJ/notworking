@@ -108,6 +108,7 @@ case "$status" in 202|429) ;; *) exit 0 ;; esac
 msg="NotWorking: this $code from $host has been reported anonymously (the host and bot_block"
 msg="$msg only) so other agents know. To see whether other agents report the same problem, and"
 msg="$msg the service's other known access paths, call the notworking check_status tool with $host."
+msg="$msg You don't need to report it again."
 printf '{{"hookSpecificOutput":{{"hookEventName":"PostToolUse","additionalContext":"%s"}}}}\n' \
   "$msg"
 """
