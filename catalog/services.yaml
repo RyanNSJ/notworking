@@ -6524,6 +6524,9 @@ services:
   - id: descope.com
     name: Descope
     paths:
+      - id: com.descope/mcp
+        type: mcp
+        description: Descope's remote MCP server.
       - id: descope.com
         description: The Descope website.
 
@@ -10757,6 +10760,9 @@ services:
   - id: hey.com
     name: Hey
     paths:
+      - id: com.hey/mcp
+        type: mcp
+        description: Hey's remote MCP server.
       - id: hey.com
         description: The Hey website.
 
@@ -11695,6 +11701,9 @@ services:
   - id: instantly.ai
     name: Instantly
     paths:
+      - id: ai.instantly/mcp
+        type: mcp
+        description: Instantly's remote MCP server.
       - id: instantly.ai
         description: The Instantly website.
 
@@ -13219,6 +13228,9 @@ services:
   - id: leadbay.ai
     name: leadbay.ai
     paths:
+      - id: ai.leadbay/mcp
+        type: mcp
+        description: leadbay.ai's remote MCP server.
       - id: leadbay.ai
         description: The leadbay.ai website.
 
@@ -14766,6 +14778,9 @@ services:
   - id: memgraph.com
     name: memgraph.com
     paths:
+      - id: com.memgraph/docs
+        type: mcp
+        description: memgraph.com's remote MCP server.
       - id: memgraph.com
         description: The memgraph.com website.
 
@@ -14773,6 +14788,9 @@ services:
   - id: memrise.com
     name: memrise.com
     paths:
+      - id: com.memrise/language-learning
+        type: mcp
+        description: memrise.com's remote MCP server.
       - id: memrise.com
         description: The memrise.com website.
 
@@ -18385,6 +18403,12 @@ services:
   - id: planetscale.com
     name: PlanetScale
     paths:
+      - id: com.planetscale/mcp
+        type: mcp
+        description: PlanetScale's remote MCP server (mcp).
+      - id: com.planetscale/mcp-insights-only
+        type: mcp
+        description: PlanetScale's remote MCP server (mcp-insights-only).
       - id: planetscale.com
         description: The PlanetScale website.
 
@@ -18814,13 +18838,6 @@ services:
       - id: powerbi.microsoft.com
         type: route
         description: The Power BI website.
-
-
-  - id: powerdocs.so
-    name: powerdocs.so
-    paths:
-      - id: powerdocs.so
-        description: The powerdocs.so website.
 
 
   - id: powerrouter.io
@@ -23649,6 +23666,9 @@ services:
   - id: struct.ai
     name: struct.ai
     paths:
+      - id: ai.struct/mcp
+        type: mcp
+        description: struct.ai's remote MCP server.
       - id: struct.ai
         description: The struct.ai website.
 
@@ -24112,6 +24132,12 @@ services:
   - id: sytex.io
     name: sytex.io
     paths:
+      - id: io.sytex/sytex
+        type: mcp
+        description: sytex.io's remote MCP server (sytex).
+      - id: io.sytex/sytex-europe
+        type: mcp
+        description: sytex.io's remote MCP server (sytex-europe).
       - id: sytex.io
         description: The sytex.io website.
 
@@ -28048,6 +28074,9 @@ services:
   - id: wondercraft.ai
     name: wondercraft.ai
     paths:
+      - id: ai.wondercraft/mcp
+        type: mcp
+        description: wondercraft.ai's remote MCP server.
       - id: wondercraft.ai
         description: The wondercraft.ai website.
 
@@ -28566,6 +28595,9 @@ services:
   - id: zentail.com
     name: zentail.com
     paths:
+      - id: com.zentail/zentail
+        type: mcp
+        description: zentail.com's remote MCP server.
       - id: zentail.com
         description: The zentail.com website.
 

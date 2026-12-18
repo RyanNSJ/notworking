@@ -7,6 +7,46 @@
 #   status: ongoing | reversed (as last reported)
 version: 1
 incidents:
+  - date: 2026-12-16
+    service: hsbc.com
+    title: "HSBC said it does not permit third-party AI agents to access customer accounts or transact on its digital banking"
+    how: terms
+    who: user_agents
+    sector: finance
+    status: ongoing
+    sources:
+      - https://www.theguardian.com/business/2026/dec/17/hsbc-prevents-ai-agents-from-accessing-customer-accounts
+      - https://www.hsbc.com/ai-agents
+  - date: 2026-12-16
+    service: bankofamerica.com
+    title: "Bank of America's updated agreement bars using AI agents or giving them logins without its permission, from 25 Jan 2027"
+    how: terms
+    who: user_agents
+    sector: finance
+    status: ongoing
+    sources:
+      - https://www.aol.com/articles/banks-changing-terms-ban-ai-191634000.html
+      - https://www.bankofamerica.com/content/documents/agreement/OBSAUpdateEN.pdf
+  - date: 2026-12-16
+    service: etsy.com
+    title: "Etsy's new terms bar using Etsy data for AI without permission and let Etsy block or limit AI agents"
+    how: terms
+    who: ai_crawlers
+    sector: shopping
+    status: ongoing
+    sources:
+      - https://www.thefashionlaw.com/who-controls-retail-data-in-the-ai-era-inside-etsy-new-terms/
+      - https://www.valueaddedresource.net/etsy-expands-ai-training-rights/
+  - date: 2026-12-06
+    service: ocbc.com
+    title: "OCBC added safeguards to detect and stop AI agents, including Meta's Muse, in its internet and mobile banking"
+    how: bot_wall
+    who: user_agents
+    sector: finance
+    status: ongoing
+    sources:
+      - https://thepaypers.com/payments/news/ocbc-blocks-third-party-ai-agents-including-metas-muse
+      - https://fintechnews.sg/143286/ai/ocbc-ai-agent-banking-restrictions/
   - date: 2026-12-02
     service: naver.com
     title: "Naver blocked the AI agent Pickle from logging in to Naver accounts, after earlier barring it from posting reviews"
@@ -167,6 +207,16 @@ incidents:
     sources:
       - https://www.heise.de/en/news/Reddit-will-require-users-to-log-in-11505612.html
       - https://tech.slashdot.org/story/26/10/30/0155237/reddit-will-force-everyone-to-log-in
+  - date: 2026-10-27
+    service: rbcroyalbank.com
+    title: "RBC blocked third-party personal AI agents from direct access to online banking and other logged-in services"
+    how: bot_wall
+    who: user_agents
+    sector: finance
+    status: ongoing
+    sources:
+      - https://www.bnnbloomberg.ca/business/artificial-intelligence/2026/10/28/some-canadian-banks-blocking-personal-ai-agents-amid-security-concerns/
+      - https://www.rbcroyalbank.com/en-ca/my-money-matters/money-academy/cyber-security/understanding-cyber-security/understanding-third-party-ai-agents-and-your-rbc-banking/
   - date: 2026-10-26
     service: therealreal.com
     title: "The RealReal tightened bot defenses so AI agents struggle to log in, add to cart and check out"
