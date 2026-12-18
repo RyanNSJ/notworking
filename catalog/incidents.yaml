@@ -207,6 +207,33 @@ incidents:
     sources:
       - https://www.heise.de/en/news/Reddit-will-require-users-to-log-in-11505612.html
       - https://tech.slashdot.org/story/26/10/30/0155237/reddit-will-force-everyone-to-log-in
+  - date: 2026-10-28
+    service: bmo.com
+    title: "BMO said it does not permit AI agents to access its digital properties or execute transactions"
+    how: terms
+    who: user_agents
+    sector: finance
+    status: ongoing
+    sources:
+      - https://www.bnnbloomberg.ca/business/artificial-intelligence/2026/10/28/some-canadian-banks-blocking-personal-ai-agents-amid-security-concerns/
+  - date: 2026-10-28
+    service: td.com
+    title: "TD said it decided to block third-party personal AI agents"
+    how: bot_wall
+    who: user_agents
+    sector: finance
+    status: ongoing
+    sources:
+      - https://www.bnnbloomberg.ca/business/artificial-intelligence/2026/10/28/some-canadian-banks-blocking-personal-ai-agents-amid-security-concerns/
+  - date: 2026-10-28
+    service: scotiabank.com
+    title: "Scotiabank said it will limit third-party AI agents from its banking platforms while it monitors concerns"
+    how: bot_wall
+    who: user_agents
+    sector: finance
+    status: ongoing
+    sources:
+      - https://www.bnnbloomberg.ca/business/artificial-intelligence/2026/10/28/some-canadian-banks-blocking-personal-ai-agents-amid-security-concerns/
   - date: 2026-10-27
     service: rbcroyalbank.com
     title: "RBC blocked third-party personal AI agents from direct access to online banking and other logged-in services"
