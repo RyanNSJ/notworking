@@ -1,4 +1,5 @@
-"""The tracker (D76): news reports of services blocking AI bots or agents but not people.
+"""The tracker (D76): news reports of services prohibiting or restricting AI bots' or agents'
+access, including stated positions, liability shifts, support channels and regulator actions.
 
 `catalog/incidents.yaml` is curated by stewards like the catalogue. Entries appear only on
 the human pages and in the dataset, never in agent responses.
@@ -20,8 +21,9 @@ HOW = {
     "captcha": "CAPTCHA",
     "login_wall": "login wall",
     "terms": "terms of service",
-    "legal": "legal action",
+    "legal": "legal or regulatory action",
     "api": "API change",
+    "statement": "public statement",
 }
 WHO = {
     "ai_crawlers": "AI crawlers",
@@ -29,7 +31,7 @@ WHO = {
     "user_agents": "agents acting for users",
     "all_automation": "all automation",
 }
-SECTORS = ("shopping", "finance", "news", "travel", "social", "tech")  # chart order
+SECTORS = ("shopping", "finance", "news", "travel", "social", "tech", "government")  # chart order
 STATUSES = ("ongoing", "reversed")
 FIELDS = {"date", "service", "title", "how", "who", "sector", "status", "sources"}
 

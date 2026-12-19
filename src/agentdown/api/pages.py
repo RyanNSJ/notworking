@@ -246,7 +246,7 @@ def stack_svg(months: list[tuple[dt.date, Counter[str]]], *, height: int = 100) 
 
 @router.api_route("/tracker", methods=["GET", "HEAD"])
 def tracker(request: Request, how: str = "", who: str = "", sector: str = "") -> HTMLResponse:
-    """News reports of services blocking AI bots or agents (D76), filtered by one label each."""
+    """News reports of services restricting AI bots or agents (D76), filtered by one label each."""
     state: AppState = request.app.state
     everything = state.incidents
     chosen = {

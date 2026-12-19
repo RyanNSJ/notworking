@@ -1,10 +1,10 @@
 {% extends "base.html" %}
 {% block title %}Tracker: services blocking AI agents · NotWorking{% endblock %}
-{% block description %}A tracker of news reports of websites and services blocking AI bots and agents: robots.txt rules, bot walls, CAPTCHAs, terms of service and legal action. {{ total }} entries.{% endblock %}
+{% block description %}A tracker of news reports of websites and services blocking or restricting AI bots and agents: robots.txt rules, bot walls, CAPTCHAs, terms of service, public statements and legal or regulatory action. {{ total }} entries.{% endblock %}
 {% block style %}
-/* Sector colours: categorical slots 1-6 in SECTORS order, validated for light and dark. */
-:root { --s-shopping: #2a78d6; --s-finance: #eb6834; --s-news: #1baf7a; --s-travel: #eda100; --s-social: #e87ba4; --s-tech: #008300; }
-@media (prefers-color-scheme: dark) { :root { --s-shopping: #3987e5; --s-finance: #d95926; --s-news: #199e70; --s-travel: #c98500; --s-social: #d55181; --s-tech: #008300; } }
+/* Sector colours: categorical slots 1-7 in SECTORS order, validated for light and dark. */
+:root { --s-shopping: #2a78d6; --s-finance: #eb6834; --s-news: #1baf7a; --s-travel: #eda100; --s-social: #e87ba4; --s-tech: #008300; --s-government: #6a4ce2; }
+@media (prefers-color-scheme: dark) { :root { --s-shopping: #3987e5; --s-finance: #d95926; --s-news: #199e70; --s-travel: #c98500; --s-social: #d55181; --s-tech: #008300; --s-government: #9887ef; } }
 {% for s in sectors %}.s-{{ s }} { fill: var(--s-{{ s }}); } .key-{{ s }} { background: var(--s-{{ s }}); }
 {% endfor %}
 .bars { display: block; width: 100%; height: 110px; margin-top: .5rem; }
@@ -39,7 +39,7 @@
 {% block main %}
 <div class="stack">
   <h1>Tracker: services blocking AI agents</h1>
-  <p>News reports of websites and online services blocking or restricting AI bots and agents while still serving people. Each entry says only what its sources report.</p>
+  <p>News reports of websites and online services blocking or restricting AI bots and agents while still serving people, including stated positions, liability terms, customer-support channels and regulators' orders. Each entry says only what its sources report.</p>
 </div>
 {% if chart %}
 <section aria-labelledby="chart-title">

@@ -17,7 +17,7 @@ Sites, MCP servers and skills quietly break for agents through bot walls, CAPTCH
 - a thin `notworking` skill
 - a Claude Code plugin hook (D77): after a WebFetch 403 or 429 from a public host, it reports the host as `bot_block` and tells the agent (off with `NOTWORKING_AUTO_REPORT=0`)
 - a basic SVG badge
-- minimal human pages: one per service, an index, a methodology page, recent lookups of listed services and the tracker (`/tracker`, D76: steward-curated news reports of services blocking AI bots or agents, from `catalog/incidents.yaml`; pages, feed and dataset only, never agent responses)
+- minimal human pages: one per service, an index, a methodology page, recent lookups of listed services and the tracker (`/tracker`, D76: steward-curated news reports of services prohibiting or restricting AI bots' or agents' access, positions and regulator actions included, from `catalog/incidents.yaml`; pages, feed and dataset only, never agent responses)
 - an open dataset
 
 Nothing else goes into the MVP. Searching across services by task ("book a table anywhere") is post-MVP.

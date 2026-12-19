@@ -1,16 +1,16 @@
-# The tracker (D76): news reports of services blocking AI bots or agents but not people.
+# The tracker (D76): news reports of services prohibiting or restricting AI bots' or agents' access.
 # Each entry says only what its sources report. Newest first.
 #   service: the service's main domain (links to its page when it's a listed service id)
-#   how: robots_txt | bot_wall | captcha | login_wall | terms | legal | api
+#   how: robots_txt | bot_wall | captcha | login_wall | terms | legal | api | statement
 #   who: ai_crawlers | ai_search | user_agents | all_automation
-#   sector: shopping | finance | news | travel | social | tech
+#   sector: shopping | finance | news | travel | social | tech | government
 #   status: ongoing | reversed (as last reported)
 version: 1
 incidents:
   - date: 2026-12-16
     service: hsbc.com
     title: "HSBC said it does not permit third-party AI agents to access customer accounts or transact on its digital banking"
-    how: terms
+    how: statement
     who: user_agents
     sector: finance
     status: ongoing
@@ -37,6 +37,85 @@ incidents:
     sources:
       - https://www.thefashionlaw.com/who-controls-retail-data-in-the-ai-era-inside-etsy-new-terms/
       - https://www.valueaddedresource.net/etsy-expands-ai-training-rights/
+  - date: 2026-12-14
+    service: whatsapp.com
+    title: "The UK's CMA ordered Meta to let rival AI agents keep operating on WhatsApp on the terms before its investigation"
+    how: legal
+    who: user_agents
+    sector: social
+    status: ongoing
+    sources:
+      - https://www.gov.uk/government/news/cma-orders-meta-to-allow-rival-ai-agents-access-to-whatsapp
+      - https://www.timeslive.co.za/news/sci-tech/2026-12-15-british-competition-watchdog-orders-meta-to-allow-rival-ai-agents-to-operate-on-whatsapp/
+  - date: 2026-12-11
+    service: whatsapp.com
+    title: "Brazil's CADE opened a case against Meta over WhatsApp limits on rival AI chatbots and ordered the limits suspended"
+    how: legal
+    who: user_agents
+    sector: social
+    status: ongoing
+    sources:
+      - https://www.mobiletime.com.br/noticias/14/12/2026/cade-whatsapp-assist-ia/
+      - https://www.infomoney.com.br/mundo/cade-instaura-processo-contra-a-meta-por-oferta-de-ia/
+  - date: 2026-12-07
+    service: kca.go.kr
+    title: "Korea Consumer Agency staff won't give AI agents case information or take case decisions from them by phone"
+    how: statement
+    who: user_agents
+    sector: government
+    status: ongoing
+    sources:
+      - https://supple.kr/news/cmxdz3510aoijdgw0b64fzcjv
+      - https://koreatimes.co.kr/business/companies/20261209/rise-of-ai-agents-pits-consumer-convenience-against-business-govt-concerns
+  - date: 2026-12-07
+    service: chase.com
+    title: "Chase's amended agreement makes customers certify they haven't shared logins with unapproved AI apps"
+    how: terms
+    who: user_agents
+    sector: finance
+    status: ongoing
+    sources:
+      - https://www.investing.com/news/stock-market-news/us-banks-face-pushback-on-efforts-to-shift-liability-for-ai-agents-to-consumers-5070296
+      - https://www.chase.com/digital/resources/terms-of-use
+  - date: 2026-12-06
+    service: moel.go.kr
+    title: "Korea's labour ministry call centre ends AI agent calls that ask about facts needing identity verification"
+    how: statement
+    who: user_agents
+    sector: government
+    status: ongoing
+    sources:
+      - https://www.koreancenter.or.kr/news/articleView.html?idxno=1450074
+      - https://koreatimes.co.kr/business/companies/20261209/rise-of-ai-agents-pits-consumer-convenience-against-business-govt-concerns
+  - date: 2026-12-06
+    service: sc.com
+    title: "Standard Chartered was reported to block third-party AI agents operating outside its network from its systems"
+    how: bot_wall
+    who: user_agents
+    sector: finance
+    status: ongoing
+    sources:
+      - https://fintechnews.sg/143286/ai/ocbc-ai-agent-banking-restrictions/
+      - https://sea.peoplemattersglobal.com/news/ai-and-emerging-tech/ocbc-dbs-and-uob-tighten-banking-security-as-ai-agents-act-independently-53771
+  - date: 2026-12-06
+    service: dbs.com
+    title: "DBS warned customers against sharing their banking credentials with external AI tools"
+    how: statement
+    who: user_agents
+    sector: finance
+    status: ongoing
+    sources:
+      - https://sea.peoplemattersglobal.com/news/ai-and-emerging-tech/ocbc-dbs-and-uob-tighten-banking-security-as-ai-agents-act-independently-53771
+      - https://fintechnews.sg/143286/ai/ocbc-ai-agent-banking-restrictions/
+  - date: 2026-12-06
+    service: uob.com.sg
+    title: "UOB warned customers against sharing their banking credentials with external AI tools"
+    how: statement
+    who: user_agents
+    sector: finance
+    status: ongoing
+    sources:
+      - https://sea.peoplemattersglobal.com/news/ai-and-emerging-tech/ocbc-dbs-and-uob-tighten-banking-security-as-ai-agents-act-independently-53771
   - date: 2026-12-06
     service: ocbc.com
     title: "OCBC added safeguards to detect and stop AI agents, including Meta's Muse, in its internet and mobile banking"
@@ -47,6 +126,16 @@ incidents:
     sources:
       - https://thepaypers.com/payments/news/ocbc-blocks-third-party-ai-agents-including-metas-muse
       - https://fintechnews.sg/143286/ai/ocbc-ai-agent-banking-restrictions/
+  - date: 2026-12-04
+    service: ssg.com
+    title: "SSG.com allows orders through AI agents but restricts them from customer-service consultations"
+    how: statement
+    who: user_agents
+    sector: shopping
+    status: ongoing
+    sources:
+      - https://www.koreatimes.co.kr/business/companies/20261204/why-naver-coupang-block-gmarket-ssg-embrace-ai-agent-shopping
+      - https://www.fnnews.com/news/202612080605395840
   - date: 2026-12-02
     service: naver.com
     title: "Naver blocked the AI agent Pickle from logging in to Naver accounts, after earlier barring it from posting reviews"
@@ -58,6 +147,26 @@ incidents:
       - https://byline.network/2026/12/03_3918374/
       - https://newsis.com/view/NISX20261203_0003895018
       - https://www.koreatimes.co.kr/business/companies/20261204/why-naver-coupang-block-gmarket-ssg-embrace-ai-agent-shopping
+  - date: 2026-12-01
+    service: musinsa.com
+    title: "Musinsa's notice restricts AI agents' proxy customer-service calls, reviews without purchase and unverified proxy use"
+    how: terms
+    who: user_agents
+    sector: shopping
+    status: ongoing
+    sources:
+      - https://www.aitimes.com/news/articleView.html?idxno=218106
+      - https://www.koreatimes.co.kr/business/20261204/controversy-surrounding-ai-agents-grows-as-s-korean-companies-restrict-pickle-app
+  - date: 2026-11-30
+    service: ulta.com
+    title: "Ulta said its automated security protections blocked some requests from Meta's Muse agent; Meta called that inaccurate"
+    how: bot_wall
+    who: user_agents
+    sector: shopping
+    status: ongoing
+    sources:
+      - https://bdnews24.com/technology/es7sd521x4
+      - https://www.devdiscourse.com/article/international/4013978-can-an-ai-shopping-assistant-make-santas-job-easier
   - date: 2026-11-30
     service: musinsa.com
     title: "Musinsa added a bot check and made experience-group sign-ups app-only to keep out AI agents; it also blocks Pickle"
@@ -79,6 +188,16 @@ incidents:
       - https://www.etoday.co.kr/news/view/2654280
       - https://zdnet.co.kr/view/?no=20261130175238
   - date: 2026-11-24
+    service: google.com
+    title: "Google will require outside AI agents to reach Gmail, Drive and other Workspace data via its MCP servers from 1 Feb 2027"
+    how: api
+    who: user_agents
+    sector: tech
+    status: ongoing
+    sources:
+      - https://developers.google.com/workspace/tools-safety
+      - https://www.businessinsider.jp/article/2612-google-ai-agent-access-limits-fees-gmail-drive-microsoft-copilot/
+  - date: 2026-11-24
     service: wsj.com
     title: "Dow Jones set WSJ, Barron's and MarketWatch robots.txt to refuse all bots except an allowlist of 60+"
     how: robots_txt
@@ -88,6 +207,46 @@ incidents:
     sources:
       - https://www.niemanlab.org/2026/11/the-wall-street-journal-joins-growing-list-of-publishers-disallowing-bots-by-default/
       - https://ppc.land/wall-street-journal-tells-all-bots-to-keep-out-except-more-than-60/
+  - date: 2026-11-23
+    service: sktelecom.com
+    title: "SK Telecom stopped handling AI agents' customer-service calls, calling the account holder back instead"
+    how: statement
+    who: user_agents
+    sector: tech
+    status: ongoing
+    sources:
+      - https://www.hankyung.com/article/2026112349581
+      - https://www.fnnews.com/news/202611260602221699
+  - date: 2026-11-23
+    service: kt.com
+    title: "KT asks subscribers to contact it directly instead of handling AI agents' customer-service calls needing identity checks"
+    how: statement
+    who: user_agents
+    sector: tech
+    status: ongoing
+    sources:
+      - https://www.hankyung.com/article/2026112349581
+      - https://www.koreatimes.co.kr/business/20261204/controversy-surrounding-ai-agents-grows-as-s-korean-companies-restrict-pickle-app
+  - date: 2026-11-23
+    service: lguplus.com
+    title: "LG Uplus said its principle is not to handle customer-service consultations with AI agents"
+    how: statement
+    who: user_agents
+    sector: tech
+    status: ongoing
+    sources:
+      - https://www.hankyung.com/article/2026112349581
+      - https://www.fnnews.com/news/202611260602221699
+  - date: 2026-11-23
+    service: naver.com
+    title: "Naver said it will not respond to AI agents' calls to its customer service"
+    how: statement
+    who: user_agents
+    sector: tech
+    status: ongoing
+    sources:
+      - https://www.hankyung.com/article/2026112349581
+      - https://www.fnnews.com/news/202611301808312444
   - date: 2026-11-23
     service: daum.net
     title: "Daum's news site added robots.txt rules blocking GPTBot, ClaudeBot, ChatGPT-User and other AI crawlers and agents"
@@ -108,6 +267,36 @@ incidents:
     sources:
       - https://ppc.land/google-blocks-41-ai-crawlers-from-maps-in-its-own-robots-txt/
       - https://www.google.com/robots.txt
+  - date: 2026-11-20
+    service: signal.org
+    title: "Signal began blocking screenshots on iOS 27 and some Android versions to stop OS-level AI agents reading chats"
+    how: bot_wall
+    who: user_agents
+    sector: social
+    status: ongoing
+    sources:
+      - https://signal.org/blog/protecting-your-privacy/
+      - https://therecord.media/signal-no-screenshots-by-apple-google-operating-systems
+  - date: 2026-11-18
+    service: citi.com
+    title: "Citi's online user agreement treats AI agent actions as authorized by the customer, even after a credential leak"
+    how: terms
+    who: user_agents
+    sector: finance
+    status: ongoing
+    sources:
+      - https://techcrunch.com/2026/11/18/more-banks-says-customers-using-ai-agents-are-on-their-own-even-if-they-get-hacked/
+      - https://www.citi.com/tandc
+  - date: 2026-11-18
+    service: citizensbank.com
+    title: "Citizens emailed customers that they are responsible for what AI assistants do with their accounts"
+    how: statement
+    who: user_agents
+    sector: finance
+    status: ongoing
+    sources:
+      - https://techcrunch.com/2026/11/18/more-banks-says-customers-using-ai-agents-are-on-their-own-even-if-they-get-hacked/
+      - https://allaboutcookies.org/citi-ai-agent-banking-liability
   - date: 2026-11-18
     service: depop.com
     title: "Depop's new US terms were reported to bar buy-for-me agents and LLM-driven bots without permission from 1 Jan 2027"
@@ -137,6 +326,16 @@ incidents:
     sources:
       - https://www.drweb.de/hetzner-ki-crawler-sperre/
       - https://docs.hetzner.com/managed/webserver/blocked-user-agents/
+  - date: 2026-11-13
+    service: nhis.or.kr
+    title: "Korea's health insurance service let call staff end calls confirmed to come from AI agents after a recorded message"
+    how: statement
+    who: user_agents
+    sector: government
+    status: ongoing
+    sources:
+      - https://www.koreancenter.or.kr/news/articleView.html?idxno=1450074
+      - https://www.ytn.co.kr/_ln/0103_202612070914437002
   - date: 2026-11-13
     service: booking.com
     title: "Booking.com's terms were reported to bar AI-powered assistants from making bookings without written permission"
@@ -188,6 +387,16 @@ incidents:
       - https://www.doctorofcredit.com/banks-updating-terms-to-restrict-ai-access/
       - https://liveandletsfly.com/american-express-ai-third-party-account-access/
   - date: 2026-11-02
+    service: wellsfargo.com
+    title: "Wells Fargo's updated online access agreement puts AI agent use at customers' own risk, from 24 Nov"
+    how: terms
+    who: user_agents
+    sector: finance
+    status: ongoing
+    sources:
+      - https://www.americanbanker.com/news/wells-fargo-wants-customers-to-prove-theyve-revoked-ai-agents
+      - https://www.wellsfargo.com/mobile-online-banking/updates/
+  - date: 2026-11-02
     service: nytimes.com
     title: "New York Times and three papers sued Brave over an unidentified crawler feeding content to AI companies"
     how: legal
@@ -208,9 +417,19 @@ incidents:
       - https://www.heise.de/en/news/Reddit-will-require-users-to-log-in-11505612.html
       - https://tech.slashdot.org/story/26/10/30/0155237/reddit-will-force-everyone-to-log-in
   - date: 2026-10-28
+    service: cibc.com
+    title: "CIBC said it does not support personal AI agents directly opening or accessing accounts"
+    how: statement
+    who: user_agents
+    sector: finance
+    status: ongoing
+    sources:
+      - https://globalnews.ca/news/12124433/ai-agents-canadian-banks/
+      - https://www.bnnbloomberg.ca/business/artificial-intelligence/2026/10/28/some-canadian-banks-blocking-personal-ai-agents-amid-security-concerns/
+  - date: 2026-10-28
     service: bmo.com
     title: "BMO said it does not permit AI agents to access its digital properties or execute transactions"
-    how: terms
+    how: statement
     who: user_agents
     sector: finance
     status: ongoing
@@ -325,7 +544,7 @@ incidents:
   - date: 2026-10-05
     service: kohls.com
     title: "Kohl's told The Wall Street Journal it does not let AI agents make purchases on its site"
-    how: terms
+    how: statement
     who: user_agents
     sector: shopping
     status: ongoing
@@ -344,7 +563,7 @@ incidents:
   - date: 2026-09-30
     service: naver.com
     title: "Naver said it does not allow external AI agents, including Meta's Muse, to search its products or access its data"
-    how: terms
+    how: statement
     who: user_agents
     sector: shopping
     status: ongoing
@@ -371,6 +590,26 @@ incidents:
     sources:
       - https://www.geekwire.com/2026/amazon-blocks-metas-muse-ai-assistant-in-new-standoff-over-agentic-shopping/
       - https://www.bloomberg.com/news/articles/2026-09-21/amazon-blocks-meta-s-muse-ai-agent-from-its-retail-site
+  - date: 2026-09-10
+    service: target.com
+    title: "Target's terms allow only approved AI shopping agents and prohibit all other agentic tools from accessing its site"
+    how: terms
+    who: user_agents
+    sector: shopping
+    status: ongoing
+    sources:
+      - https://www.target.com/c/terms-conditions/-/N-4sr7l
+      - https://www.aol.com/articles/not-fast-bot-companies-banning-050650000.html
+  - date: 2026-09-10
+    service: resy.com
+    title: "Resy deactivated accounts over AI agent bookings and said it does not permit unapproved third-party agents"
+    how: terms
+    who: user_agents
+    sector: travel
+    status: ongoing
+    sources:
+      - https://www.restaurantbusinessonline.com/technology/ai-agents-can-help-diners-book-table-it-can-also-get-them-banned
+      - https://www.aol.com/articles/not-fast-bot-companies-banning-050650000.html
   - date: 2026-08-24
     service: folha.uol.com.br
     title: "Folha de S.Paulo sued Perplexity, alleging it ignored or circumvented anti-scraping measures and the paywall"
@@ -391,6 +630,15 @@ incidents:
     sources:
       - https://techcrunch.com/2026/07/01/cloudflares-new-policy-pushes-ai-companies-to-pay-for-publishers-content/
       - https://www.helpnetsecurity.com/2026/07/02/cloudflare-ai-crawler-controls/
+  - date: 2026-06-09
+    service: whatsapp.com
+    title: "The European Commission ordered Meta to restore WhatsApp access for rival AI chatbots"
+    how: legal
+    who: user_agents
+    sector: social
+    status: ongoing
+    sources:
+      - https://wtop.com/europe/2026/06/eu-orders-meta-to-restore-whatsapp-access-for-rival-ai-chatbots/
   - date: 2026-06-09
     service: reuters.com
     title: "Reuters switched its robots.txt to block bots by default, allowing only an approved list"
@@ -419,6 +667,16 @@ incidents:
     status: ongoing
     sources:
       - https://byline.network/2026/04/27_1928774/
+  - date: 2026-04-05
+    service: target.com
+    title: "Target's terms treat purchases made by AI shopping agents as authorized by the customer"
+    how: terms
+    who: user_agents
+    sector: shopping
+    status: ongoing
+    sources:
+      - https://futurism.com/artificial-intelligence/target-ai-agent-tos
+      - https://www.slashgear.com/2150724/ai-shopping-agent-retailer-not-responsible-warning/
   - date: 2026-03-10
     service: xiaohongshu.com
     title: "Xiaohongshu banned accounts run through AI hosting tools that post and interact automatically"
@@ -448,6 +706,15 @@ incidents:
     sources:
       - https://www.theregister.com/2026/01/22/ebay_updates_legalese_to_ban/
       - https://www.ecommercebytes.com/2026/01/21/ebay-bans-ai-shopping-agents-updates-arbitration-provision/
+  - date: 2026-01-12
+    service: whatsapp.com
+    title: "Brazil's CADE opened an inquiry and suspended WhatsApp's new Business API terms for AI providers"
+    how: legal
+    who: user_agents
+    sector: social
+    status: ongoing
+    sources:
+      - https://teletime.com.br/13/01/2026/cade-whatsapp-ia/
   - date: 2025-12-08
     service: ebay.com
     title: "eBay added a robots.txt policy prohibiting buy-for-me agents and LLM-driven bots"
