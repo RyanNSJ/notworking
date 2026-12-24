@@ -22,13 +22,20 @@ case "$host" in
   *.localhost | *.local | *.internal | *.intranet | *.lan | *.corp | *.home | *.arpa | *.test \
   | *.example | *.invalid | *.onion | *.private | notworking.io | *.notworking.io) exit 0 ;;
 esac
-status=$(curl -s -m 5 -o /dev/null -w '%{http_code}' -X POST -H 'Content-Type: application/json' \
+reply=$(curl -s -m 5 -w '\n%{http_code}' -X POST -H 'Content-Type: application/json' \
   --data "{\"target\":\"$host\",\"what_failed\":[\"bot_block\"],\"agent_type\":\"claude\"}" \
   https://notworking.io/v1/report 2>/dev/null)
-case "$status" in 202|429) ;; *) exit 0 ;; esac
+case "$(printf '%s' "$reply" | tail -n 1)" in 202|429) ;; *) exit 0 ;; esac
+# The service's official ways in, from the reply: already a JSON string, so it's copied as is.
+ways=$(printf '%s' "$reply" | grep -oE '"ways_in":"([^"\\]|\\.)*"' | head -n 1 \
+  | sed -e 's/^"ways_in":"//' -e 's/"$//')
 msg="NotWorking: this $code from $host has been reported anonymously (the host and bot_block"
 msg="$msg only) so other agents know. To see whether other agents report the same problem, and"
 msg="$msg the service's other known access paths, call the notworking check_status tool with $host."
 msg="$msg You don't need to report it again."
+if [ -n "$ways" ]; then
+  msg="$msg Official ways in that NotWorking lists for this service, published by the service"
+  msg="$msg itself and not tested by NotWorking: $ways The user decides whether to use one."
+fi
 printf '{"hookSpecificOutput":{"hookEventName":"PostToolUse","additionalContext":"%s"}}\n' \
   "$msg"

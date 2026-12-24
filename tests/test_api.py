@@ -44,7 +44,9 @@ def test_service_view_shape(client: TestClient) -> None:
     retired = next(p for p in body["access_paths"] if p["id"] == "clawhub:def/xyz")
     assert retired["no_longer_working_since"] == "2026-09-01"
     assert [p["id"] for p in body["access_paths"] if p.get("official")] == [
-        "developers.xyz.com/api"
+        "com.xyz.old/mcp",
+        "com.xyz/mcp",
+        "developers.xyz.com/api",
     ]
     assert body["please_report"]["message"] == PLEASE_REPORT
     assert body["please_report"]["url"] == f"{PUBLIC_URL}/v1/report"
@@ -179,6 +181,24 @@ def test_report_returns_service_view_and_counts(client: TestClient) -> None:
     assert path["last_report_at"] == "2026-10-08T12:00:00Z"
     other = next(p for p in body["access_paths"] if p["id"] == "xyz.com")
     assert "breakdown" not in other and other["failure_reports"] == 0
+
+
+def test_report_reply_lists_the_official_ways_in(client: TestClient) -> None:
+    line = (
+        "com.xyz/mcp (mcp): XYZ's own MCP server. "
+        'https://developers.xyz.com/api (route): XYZ\'s booking API. Needs a "free" key.'
+    )
+    r = report(client, "https://www.xyz.com/a")
+    assert r.json()["ways_in"] == line
+    assert '"ways_in":"' in r.text  # the hook reads it with grep
+    again = report(client, "xyz.com")
+    assert again.status_code == 429 and again.json()["ways_in"] == line
+    # Not the path that failed, nor an MCP server agents report failing.
+    ways = report(client, "com.xyz/mcp", what_failed=["mcp_error"]).json()["ways_in"]
+    assert ways.startswith("https://developers.xyz.com/api") and "com.xyz/mcp" not in ways
+    assert "com.xyz/mcp" not in report(client, "xyz.com/booking").json()["ways_in"]
+    assert "ways_in" not in report(client, "example.org").json()
+    assert "ways_in" not in report(client, "not-listed.com").json()
 
 
 def test_only_failures_are_reported(client: TestClient) -> None:

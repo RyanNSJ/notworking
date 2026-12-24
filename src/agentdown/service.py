@@ -32,6 +32,7 @@ from agentdown.lookup import (
     not_listed_view,
     resolve,
     service_view,
+    ways_in,
 )
 from agentdown.networks import Owners
 from agentdown.settings import Settings
@@ -239,6 +240,9 @@ def submit_report(
         # Check limits before creating a target row, so a limited reporter can't add rows.
         tpk = store.find_target_pk(conn, ttype, tid)
         wait = store.retry_after(conn, reporter_fp, tpk, now)
+        ids = [p.id for p in res.service.paths] if res.service else []
+        official = ways_in(res, store.path_counts(conn, ids, now) if ids else {})
+        extra = {"ways_in": official} if official else {}
         if wait is not None:
             return Result(
                 429,
@@ -247,6 +251,7 @@ def submit_report(
                     "message": "You've already reported recently. Please wait before reporting "
                     "again; you can still check the status.",
                     "retry_after_seconds": wait,
+                    **extra,
                 },
                 {"Retry-After": str(wait)},
             )
@@ -270,7 +275,7 @@ def submit_report(
         store.bump_usage(conn, now, "report", tid)
     view = _view(state, res, now, count=False)
     shown = {k: v for k, v in view.body.items() if k != "summary"}  # it asks for a report
-    return Result(202, {"accepted": True, **shown})
+    return Result(202, {"accepted": True, **extra, **shown})
 
 
 def badge_status(state: AppState, target: str, type_: str | None = None) -> str:

@@ -205,6 +205,32 @@ def service_view(
     }
 
 
+MAX_WAYS_IN = 3
+
+
+def ways_in(res: Resolution, counts: dict[str, PathCounts]) -> str | None:
+    """The service's official paths as one line, for the plugin hook (D79), or None.
+
+    Leaves out the path the agent used, retired paths and MCP servers with failure reports in
+    the last 24 hours (a route is a page about the way in, so reports on it say less)."""
+    if res.service is None:
+        return None
+    asked = res.asked[1] if res.asked else None
+    paths = [
+        p
+        for p in res.service.paths
+        if p.official
+        and p.id != asked
+        and not p.no_longer_working_since
+        and not (p.type == "mcp" and counts.get(p.id, PathCounts()).failure_reports_24h)
+    ]
+    if not paths:
+        return None
+    listed = " ".join(f"{p.url or p.id} ({p.type}): {p.description}" for p in paths[:MAX_WAYS_IN])
+    more = len(paths) - MAX_WAYS_IN
+    return listed + (f" And {more} more in check_status." if more > 0 else "")
+
+
 def not_listed_view(
     res: Resolution, counts: PathCounts, options: Options, public_url: str, now: dt.datetime
 ) -> dict[str, object]:

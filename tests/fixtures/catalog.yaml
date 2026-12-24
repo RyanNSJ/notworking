@@ -22,6 +22,13 @@ services:
       - id: clawhub:def/xyz
         description: ClawHub skill by def. Uses XYZ's partner API.
         no_longer_working_since: 2026-09-01
+      - id: com.xyz/mcp
+        type: mcp
+        description: XYZ's own MCP server.
+      - id: com.xyz.old/mcp
+        type: mcp
+        description: XYZ's first MCP server.
+        no_longer_working_since: 2026-09-01
       - id: io.github.xyz/booking-mcp
         type: mcp
         description: XYZ's MCP server for bookings.
