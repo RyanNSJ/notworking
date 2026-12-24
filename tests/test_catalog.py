@@ -181,6 +181,7 @@ GOOD = (
     "date: 2026-01-01, service: a.com, title: t, how: terms, who: ai_crawlers, sector: tech, "
     "status: ongoing"
 )
+FINANCE = GOOD.replace("tech", "finance")
 
 
 @pytest.mark.parametrize(
@@ -190,6 +191,9 @@ GOOD = (
         (GOOD + ", sources: [http://a.com]", "https://"),
         (GOOD.replace("2026-01-01", "soon") + ", sources: [https://a.com]", "date must be"),
         (GOOD + ", sources: [https://a.com], note: x", "unknown fields"),
+        (GOOD + ", sources: [https://a.com], stance: bars", "finance entries only"),
+        (FINANCE + ", sources: [https://a.com]", "finance needs a stance"),
+        (FINANCE + ", sources: [https://a.com], stance: bars, firm: x", "firm must be"),
     ],
 )
 def test_invalid_incidents_are_rejected(entry: str, message: str) -> None:

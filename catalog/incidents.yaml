@@ -5,6 +5,15 @@
 #   who: ai_crawlers | ai_search | user_agents | all_automation
 #   sector: shopping | finance | news | travel | social | tech | government
 #   status: ongoing | reversed (as last reported)
+# Finance entries also need these, for the page on banks (D85):
+#   stance: blocks (says it blocks agents) | reported_block (others report it does) | bars (says or
+#     its terms say agents aren't allowed) | bars_logins (only bars sharing logins with them) |
+#     limits (allows some uses or methods, or is working on a block) | warns (warns customers, or
+#     holds them responsible) | calls (refuses or limits AI assistants' phone calls) | allows |
+#     other (not a position on agents: left off the page)
+#   firm: only when it isn't a bank: broker | card | payments | software (runs banks' apps)
+# A bank with several entries is listed under its strongest ongoing one, so mark an entry reversed
+# when the bank drops that position.
 version: 1
 incidents:
   - date: 2026-12-22
@@ -32,6 +41,7 @@ incidents:
     how: terms
     who: user_agents
     sector: finance
+    stance: bars_logins
     status: ongoing
     sources:
       - https://valenciaplaza.com/valenciaplaza/empresas1/bbva-se-blinda-con-una-clausula-en-sus-contratos-frente-al-mal-uso-de-agentes-de-ia-por-sus-clientes
@@ -62,6 +72,7 @@ incidents:
     how: statement
     who: user_agents
     sector: finance
+    stance: warns
     status: ongoing
     sources:
       - https://dataconomy.com/2026/12/17/citi-tells-customers-to-keep-ai-agents-out-of-bank-accounts/
@@ -72,6 +83,7 @@ incidents:
     how: statement
     who: user_agents
     sector: finance
+    stance: bars
     status: ongoing
     sources:
       - https://www.theguardian.com/business/2026/dec/17/hsbc-prevents-ai-agents-from-accessing-customer-accounts
@@ -82,6 +94,7 @@ incidents:
     how: terms
     who: user_agents
     sector: finance
+    stance: bars
     status: ongoing
     sources:
       - https://www.aol.com/articles/banks-changing-terms-ban-ai-191634000.html
@@ -102,6 +115,7 @@ incidents:
     how: terms
     who: user_agents
     sector: finance
+    stance: limits
     status: ongoing
     sources:
       - https://www.usbank.com/caas/digital-services-agreement.html
@@ -132,6 +146,7 @@ incidents:
     how: statement
     who: user_agents
     sector: finance
+    stance: calls
     status: ongoing
     sources:
       - https://www.koreatimes.co.kr/business/banking-finance/20261211/banks-grapple-with-calls-from-ai-agents-acting-on-behalf-of-customers
@@ -142,6 +157,7 @@ incidents:
     how: statement
     who: user_agents
     sector: finance
+    stance: calls
     status: ongoing
     sources:
       - https://www.koreatimes.co.kr/business/banking-finance/20261211/banks-grapple-with-calls-from-ai-agents-acting-on-behalf-of-customers
@@ -152,6 +168,7 @@ incidents:
     how: statement
     who: user_agents
     sector: finance
+    stance: calls
     status: ongoing
     sources:
       - https://www.koreatimes.co.kr/business/banking-finance/20261211/banks-grapple-with-calls-from-ai-agents-acting-on-behalf-of-customers
@@ -162,6 +179,7 @@ incidents:
     how: statement
     who: user_agents
     sector: finance
+    stance: calls
     status: ongoing
     sources:
       - https://www.koreatimes.co.kr/business/banking-finance/20261211/banks-grapple-with-calls-from-ai-agents-acting-on-behalf-of-customers
@@ -202,6 +220,7 @@ incidents:
     how: terms
     who: user_agents
     sector: finance
+    stance: bars_logins
     status: ongoing
     sources:
       - https://www.investing.com/news/stock-market-news/us-banks-face-pushback-on-efforts-to-shift-liability-for-ai-agents-to-consumers-5070296
@@ -222,6 +241,7 @@ incidents:
     how: bot_wall
     who: user_agents
     sector: finance
+    stance: reported_block
     status: ongoing
     sources:
       - https://fintechnews.sg/143286/ai/ocbc-ai-agent-banking-restrictions/
@@ -232,6 +252,7 @@ incidents:
     how: statement
     who: user_agents
     sector: finance
+    stance: warns
     status: ongoing
     sources:
       - https://sea.peoplemattersglobal.com/news/ai-and-emerging-tech/ocbc-dbs-and-uob-tighten-banking-security-as-ai-agents-act-independently-53771
@@ -242,6 +263,7 @@ incidents:
     how: statement
     who: user_agents
     sector: finance
+    stance: warns
     status: ongoing
     sources:
       - https://sea.peoplemattersglobal.com/news/ai-and-emerging-tech/ocbc-dbs-and-uob-tighten-banking-security-as-ai-agents-act-independently-53771
@@ -251,6 +273,7 @@ incidents:
     how: bot_wall
     who: user_agents
     sector: finance
+    stance: blocks
     status: ongoing
     sources:
       - https://thepaypers.com/payments/news/ocbc-blocks-third-party-ai-agents-including-metas-muse
@@ -271,6 +294,7 @@ incidents:
     how: statement
     who: user_agents
     sector: finance
+    stance: bars_logins
     status: ongoing
     sources:
       - https://ca.finance.yahoo.com/news/meta-muse-puts-britain-banks-121500921.html
@@ -290,6 +314,7 @@ incidents:
     how: statement
     who: user_agents
     sector: finance
+    stance: calls
     status: ongoing
     sources:
       - https://www.asiatoday.co.kr/kn/view.php?key=20261209010003778
@@ -321,6 +346,7 @@ incidents:
     how: terms
     who: user_agents
     sector: finance
+    stance: bars
     status: ongoing
     sources:
       - https://www.truist.com/digital-banking/service-agreement-updates
@@ -461,6 +487,7 @@ incidents:
     how: terms
     who: user_agents
     sector: finance
+    stance: warns
     status: ongoing
     sources:
       - https://techcrunch.com/2026/11/18/more-banks-says-customers-using-ai-agents-are-on-their-own-even-if-they-get-hacked/
@@ -471,6 +498,7 @@ incidents:
     how: statement
     who: user_agents
     sector: finance
+    stance: warns
     status: ongoing
     sources:
       - https://techcrunch.com/2026/11/18/more-banks-says-customers-using-ai-agents-are-on-their-own-even-if-they-get-hacked/
@@ -490,6 +518,7 @@ incidents:
     how: terms
     who: user_agents
     sector: finance
+    stance: bars
     status: ongoing
     sources:
       - https://www.foxnews.com/tech/banks-warn-ai-agents-could-leave-you-paying-mistakes.amp
@@ -500,6 +529,7 @@ incidents:
     how: terms
     who: user_agents
     sector: finance
+    stance: warns
     status: ongoing
     sources:
       - https://www.capitalone.com/bank/disclosures/checking-accounts/online-checking-account/
@@ -540,6 +570,8 @@ incidents:
     how: bot_wall
     who: user_agents
     sector: finance
+    stance: blocks
+    firm: software
     status: ongoing
     sources:
       - https://finxtech.com/authentication-of-personal-ai-agents-presents-major-hurdle/
@@ -579,6 +611,8 @@ incidents:
     how: terms
     who: user_agents
     sector: finance
+    stance: bars_logins
+    firm: card
     status: ongoing
     sources:
       - https://www.doctorofcredit.com/banks-updating-terms-to-restrict-ai-access/
@@ -589,6 +623,7 @@ incidents:
     how: bot_wall
     who: user_agents
     sector: finance
+    stance: reported_block
     status: ongoing
     sources:
       - https://thepaypers.com/fintech/news/uk-banks-reportedly-block-ai-agents-from-accessing-customer-accounts
@@ -599,6 +634,7 @@ incidents:
     how: bot_wall
     who: user_agents
     sector: finance
+    stance: reported_block
     status: ongoing
     sources:
       - https://thepaypers.com/fintech/news/uk-banks-reportedly-block-ai-agents-from-accessing-customer-accounts
@@ -609,6 +645,7 @@ incidents:
     how: bot_wall
     who: user_agents
     sector: finance
+    stance: reported_block
     status: ongoing
     sources:
       - https://thepaypers.com/fintech/news/uk-banks-reportedly-block-ai-agents-from-accessing-customer-accounts
@@ -619,6 +656,7 @@ incidents:
     how: bot_wall
     who: user_agents
     sector: finance
+    stance: reported_block
     status: ongoing
     sources:
       - https://thepaypers.com/fintech/news/uk-banks-reportedly-block-ai-agents-from-accessing-customer-accounts
@@ -629,6 +667,7 @@ incidents:
     how: bot_wall
     who: user_agents
     sector: finance
+    stance: limits
     status: ongoing
     sources:
       - https://moncarnet.com/2026/11/07/desjardins-bloque-les-agents-ia-externes-wealthsimple-prend-le-pari-inverse/
@@ -639,6 +678,7 @@ incidents:
     how: statement
     who: user_agents
     sector: finance
+    stance: bars
     status: ongoing
     sources:
       - https://moncarnet.com/2026/11/07/desjardins-bloque-les-agents-ia-externes-wealthsimple-prend-le-pari-inverse/
@@ -648,6 +688,7 @@ incidents:
     how: terms
     who: user_agents
     sector: finance
+    stance: warns
     status: ongoing
     sources:
       - https://www.hellowarrant.com/blog/bank-terms-ai-agents-customer-liability
@@ -668,6 +709,7 @@ incidents:
     how: terms
     who: user_agents
     sector: finance
+    stance: bars
     status: ongoing
     sources:
       - https://www.mtb.com/personal/online-and-mobile/online-banking/digital-service-agreement-change-of-terms
@@ -678,6 +720,7 @@ incidents:
     how: terms
     who: user_agents
     sector: finance
+    stance: warns
     status: ongoing
     sources:
       - https://www.americanbanker.com/news/wells-fargo-wants-customers-to-prove-theyve-revoked-ai-agents
@@ -708,6 +751,7 @@ incidents:
     how: statement
     who: user_agents
     sector: finance
+    stance: bars
     status: ongoing
     sources:
       - https://globalnews.ca/news/12124433/ai-agents-canadian-banks/
@@ -718,6 +762,7 @@ incidents:
     how: statement
     who: user_agents
     sector: finance
+    stance: bars
     status: ongoing
     sources:
       - https://www.bnnbloomberg.ca/business/artificial-intelligence/2026/10/28/some-canadian-banks-blocking-personal-ai-agents-amid-security-concerns/
@@ -727,6 +772,7 @@ incidents:
     how: bot_wall
     who: user_agents
     sector: finance
+    stance: blocks
     status: ongoing
     sources:
       - https://www.bnnbloomberg.ca/business/artificial-intelligence/2026/10/28/some-canadian-banks-blocking-personal-ai-agents-amid-security-concerns/
@@ -736,6 +782,7 @@ incidents:
     how: bot_wall
     who: user_agents
     sector: finance
+    stance: limits
     status: ongoing
     sources:
       - https://www.bnnbloomberg.ca/business/artificial-intelligence/2026/10/28/some-canadian-banks-blocking-personal-ai-agents-amid-security-concerns/
@@ -745,6 +792,7 @@ incidents:
     how: statement
     who: user_agents
     sector: finance
+    stance: bars
     status: ongoing
     sources:
       - https://live.euronext.com/en/financial-news/ubs-says-does-not-permit-use-external-ai-models-client-transactions
@@ -754,6 +802,7 @@ incidents:
     how: bot_wall
     who: user_agents
     sector: finance
+    stance: blocks
     status: ongoing
     sources:
       - https://www.bnnbloomberg.ca/business/artificial-intelligence/2026/10/28/some-canadian-banks-blocking-personal-ai-agents-amid-security-concerns/
@@ -764,6 +813,7 @@ incidents:
     how: statement
     who: user_agents
     sector: finance
+    stance: bars
     status: ongoing
     sources:
       - https://techcentral.co.za/sa-banks-warn-customers-logins-ai-agents/287667/
@@ -773,6 +823,7 @@ incidents:
     how: statement
     who: user_agents
     sector: finance
+    stance: bars
     status: ongoing
     sources:
       - https://techcentral.co.za/sa-banks-warn-customers-logins-ai-agents/287667/
@@ -782,6 +833,7 @@ incidents:
     how: statement
     who: user_agents
     sector: finance
+    stance: bars
     status: ongoing
     sources:
       - https://techcentral.co.za/sa-banks-warn-customers-logins-ai-agents/287667/
@@ -791,6 +843,7 @@ incidents:
     how: statement
     who: user_agents
     sector: finance
+    stance: warns
     status: ongoing
     sources:
       - https://techcentral.co.za/sa-banks-warn-customers-logins-ai-agents/287667/
@@ -810,6 +863,8 @@ incidents:
     how: bot_wall
     who: user_agents
     sector: finance
+    stance: reported_block
+    firm: broker
     status: ongoing
     sources:
       - https://finance.yahoo.com/technology/ai/articles/major-u-banks-block-ai-155332259.html
@@ -819,6 +874,7 @@ incidents:
     how: bot_wall
     who: user_agents
     sector: finance
+    stance: reported_block
     status: ongoing
     sources:
       - https://www.axios.com/2026/10/22/ai-agents-banks-unauthorized-accounts-access
@@ -839,6 +895,7 @@ incidents:
     how: statement
     who: user_agents
     sector: finance
+    stance: limits
     status: ongoing
     sources:
       - https://www.bankingdive.com/news/fifth-third-ceo-downplays-muse-risk-ai-agent-deposits/833340/
@@ -848,6 +905,8 @@ incidents:
     how: bot_wall
     who: user_agents
     sector: finance
+    stance: blocks
+    firm: broker
     status: ongoing
     sources:
       - https://www.investmentnews.com/transformation/schwab-ceo-says-firm-is-blocking-rogue-ai-agents-from-client-accounts/268786
@@ -878,6 +937,7 @@ incidents:
     how: bot_wall
     who: user_agents
     sector: finance
+    stance: blocks
     status: ongoing
     sources:
       - https://www.cnbc.com/2026/10/13/jpmorgan-ai-agents-account-access.html
@@ -1157,6 +1217,8 @@ incidents:
     how: bot_wall
     who: user_agents
     sector: finance
+    stance: reported_block
+    firm: payments
     status: ongoing
     sources:
       - https://eu.36kr.com/en/p/3580978646121604

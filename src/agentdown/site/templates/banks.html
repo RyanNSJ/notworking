@@ -1,0 +1,68 @@
+{% extends "base.html" %}
+{% block title %}Which banks block AI agents? A list with sources · NotWorking{% endblock %}
+{% block description %}{{ answer }} Each bank's position on AI agents using customer accounts, with the date and the source.{% endblock %}
+{% block style %}
+.find { font: .85rem/1.9 var(--mono); max-width: none; }
+.find a { white-space: nowrap; }
+.banks { list-style: none; margin: 0; padding: 0; border-top: 1px solid var(--line); }
+.banks > li { padding: .9rem 0; border-bottom: 1px solid var(--line); display: grid; grid-template-columns: minmax(0, 1fr); gap: .35rem; }
+.banks > li:target { background: var(--code); }
+.banks h3 { display: flex; flex-wrap: wrap; gap: .35rem .75rem; align-items: center; }
+.banks h3 a { color: var(--fg); }
+.banks p { overflow-wrap: anywhere; }
+.tag { font: 600 .7rem/1 var(--mono); padding: .25rem .4rem; border: 1px solid var(--muted); color: var(--muted); border-radius: 3px; white-space: nowrap; }
+.src { font: .75rem/1.6 var(--mono); color: var(--muted); }
+.older { list-style: none; margin: .3rem 0 0; padding: 0 0 0 .75rem; border-left: 2px solid var(--line); display: grid; grid-template-columns: minmax(0, 1fr); gap: .5rem; font-size: .88rem; }
+{% endblock %}
+{% macro entry(x) %}
+      <p>{{ x.title }}{% if x.status == "reversed" %} (later reversed){% endif %}</p>
+      <p class="src">{{ day(x.date) }} &middot; {{ hows[x.how] }} &middot; {{ "Sources" if x.sources | length > 1 else "Source" }}: {% for s in x.sources %}<a href="{{ s }}" rel="nofollow noopener">{{ host(s) }}</a>{% if not loop.last %}, {% endif %}{% endfor %}</p>
+{% endmacro %}
+{% macro bank(b) %}
+    <li id="{{ b.service.id }}">
+      <h3><a href="/service/{{ b.service.id }}">{{ b.service.name }}</a> <span class="tag">{{ tags[b.stance] }}</span>{% if b.firm %} <span class="tag">{{ b.firm }}</span>{% endif %}</h3>
+{{ entry(b.entries[0]) }}
+      {% if b.entries | length > 1 %}
+      <ul class="older">
+        {% for x in b.entries[1:] %}<li>{{ entry(x) }}</li>{% endfor %}
+      </ul>
+      {% endif %}
+      {% for p in b.ways_in %}
+      <p class="src">Official way in: {% if p.url %}<a href="{{ p.url }}" rel="nofollow noopener">{{ p.id }}</a>{% else %}{{ p.id }}{% endif %} ({{ p.type }}). {{ p.description }}</p>
+      {% endfor %}
+    </li>
+{% endmacro %}
+{% block main %}
+<div class="stack">
+  <h1>Which banks block AI agents?</h1>
+  {% if answer %}<p>{{ answer }}</p>{% endif %}
+  <p class="muted">AI agents here are outside assistants that log in to your account or act for you, not a bank's own assistant. Each entry says only what its sources report{% if updated %}, up to {{ day(updated) }}{% endif %}. Some terms start later, on the date shown. We haven't tested any of this, so check with your bank.</p>
+</div>
+{% if banks %}
+<section class="stack" aria-labelledby="find-title">
+  <h2 id="find-title">Find your bank</h2>
+  <p class="find">{% for b in banks %}<a href="#{{ b.service.id }}">{{ b.service.name }}</a>{% if not loop.last %} &middot; {% endif %}{% endfor %}</p>
+  <p class="muted small">Not here? Then our tracker has no news report on it, which doesn't mean it allows AI agents. The tracker follows restrictions, so few banks that welcome agents will show up.</p>
+</section>
+{% endif %}
+{% for key, head, rows in groups %}
+<section class="stack" aria-labelledby="g-{{ key }}">
+  <h2 id="g-{{ key }}">{{ head }} ({{ rows | length }})</h2>
+  <ul class="banks">
+  {% for b in rows %}{{ bank(b) }}{% endfor %}
+  </ul>
+</section>
+{% endfor %}
+{% if firms %}
+<section class="stack" aria-labelledby="firms-title">
+  <h2 id="firms-title">Not banks: brokers, card and payment firms</h2>
+  <ul class="banks">
+  {% for b in firms %}{{ bank(b) }}{% endfor %}
+  </ul>
+</section>
+{% endif %}
+<section class="stack" aria-labelledby="more-title">
+  <h2 id="more-title">More</h2>
+  <p>This list comes from our <a href="/tracker?sector=finance">tracker</a>, which covers other kinds of service too, and is updated with it. Know of a bank we've missed, or a correction? <a href="{{ repo_url }}/issues/new?template=incident.yml">Submit it on GitHub</a>. The data is in <a href="/dataset/incidents.csv">CSV</a> (CC BY 4.0).</p>
+</section>
+{% endblock %}

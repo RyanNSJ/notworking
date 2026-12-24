@@ -46,7 +46,7 @@
     </ul>
   </details>
   {% endif %}
-  <p class="muted small">What the sources reported on those dates, newest first. We haven't tested it, and it may have changed since. From the <a href="/tracker#{{ news[0].anchor }}">tracker</a>.</p>
+  <p class="muted small">What the sources reported on those dates, newest first. We haven't tested it, and it may have changed since. From the <a href="/tracker#{{ news[0].anchor }}">tracker</a>.{% if in_banks %} Compare it with others: <a href="/banks-blocking-ai-agents">which banks block AI agents</a>.{% endif %}</p>
   {% if ways_in %}
   <h3>Official ways in for agents</h3>
   <ul>
