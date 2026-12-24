@@ -205,7 +205,22 @@ def service_page(request: Request, service_id: str) -> HTMLResponse:
             conn, [p.path.id for p in row.paths], state.clock.now().date(), LOOKUP_DAYS
         )
     news = [x for x in state.incidents if x.service == service_id]
-    return _page(request, "service.html", row=row, week=week, news=news, host=_host)
+    return _page(
+        request,
+        "service.html",
+        row=row,
+        week=week,
+        news=news,
+        ways_in=[p for p in row.service.paths if p.official and not p.no_longer_working_since],
+        hows=HOW,
+        whos=WHO,
+        day=_day,
+        host=_host,
+    )
+
+
+def _day(date: dt.date) -> str:
+    return f"{date.day} {date:%b %Y}"
 
 
 def _host(url: str) -> str:
