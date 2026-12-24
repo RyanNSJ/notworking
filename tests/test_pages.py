@@ -15,6 +15,7 @@ from agentdown import jobs
 from agentdown.api.v1 import BADGE, BADGE_LEFT
 from agentdown.core.clock import FixedClock
 from agentdown.db.schema import checks_hourly
+from agentdown.incidents import parse_incidents
 from agentdown.service import AppState
 from tests.conftest import PUBLIC_URL
 
@@ -249,9 +250,12 @@ def test_robots_and_sitemap_for_search_engines(client: TestClient) -> None:
 
 
 def test_service_page_is_findable_and_tells_agents_what_to_do(client: TestClient) -> None:
-    html = client.get("/service/xyz.com").text
-    assert "<title>Is xyz.com down or blocking AI agents? · NotWorking</title>" in html
-    assert "about XYZ Booking (xyz.com): 403s, 429s, CAPTCHAs" in html
+    html = client.get("/service/other.net").text
+    assert "<title>Is other.net down or blocking AI agents? · NotWorking</title>" in html
+    assert "about Other Net (other.net): 403s, 429s, CAPTCHAs" in html
+    html = client.get("/service/xyz.com").text  # in the tracker: its news comes first
+    assert "<title>Does XYZ Booking allow AI agents? Reported stance and live status ·" in html
+    assert 'content="XYZ began challenging AI browser agents at checkout (15 Sep 2026).' in html
     assert f"{PUBLIC_URL}/v1/status?target=xyz.com" in html and f"{PUBLIC_URL}/mcp" in html
     assert f"]({PUBLIC_URL}/service/xyz.com)" in html  # the badge snippet links back
 
@@ -259,7 +263,7 @@ def test_service_page_is_findable_and_tells_agents_what_to_do(client: TestClient
 def test_pages_have_canonical_and_preview_tags_and_answer_head(client: TestClient) -> None:
     html = client.get("/service/xyz.com", params={"utm": "x"}).text
     assert f'<link rel="canonical" href="{PUBLIC_URL}/service/xyz.com">' in html
-    assert '<meta property="og:title" content="Is xyz.com down or blocking AI agents?' in html
+    assert '<meta property="og:title" content="Does XYZ Booking allow AI agents?' in html
     head = client.head("/service/xyz.com")
     assert head.status_code == 200 and head.content == b""
     assert client.head("/service/nope.example").status_code == 404
@@ -312,9 +316,44 @@ def test_tracker_lists_incidents_newest_first_and_filters(client: TestClient) ->
     assert 'href="/tracker?how=robots_txt&amp;sector=tech"' in by_sector  # filters combine
 
 
-def test_service_page_shows_its_incidents(client: TestClient) -> None:
-    assert "In the news" in client.get("/service/xyz.com").text
-    assert "In the news" not in client.get("/service/example.org").text
+def test_service_page_opens_with_its_incidents(client: TestClient) -> None:
+    html = client.get("/service/xyz.com").text
+    news = html.split('id="news-title"')[1].split("</section>")[0]
+    assert "In the news: XYZ Booking and AI agents" in news
+    assert "XYZ began challenging AI browser agents at checkout" in news
+    assert "15 Sep 2026 &middot; bot wall &middot; agents acting for users" in news
+    assert ">news.example</a>" in news and "later reversed" not in news
+    # The service's own ways in, without retired ones or anyone else's.
+    assert "developers.xyz.com/api" in news and "com.xyz/mcp" in news
+    assert "com.xyz.old/mcp" not in news and "io.github.xyz/booking-mcp" not in news
+    assert html.index('id="news-title"') < html.index("no reported issues")
+    assert "having no reports doesn't mean agents can get in" in html
+    other = client.get("/service/example.org").text
+    assert "In the news" not in other and "having no reports" not in other
+
+
+def test_service_page_marks_reversed_and_folds_older_incidents(
+    client: TestClient, app: FastAPI
+) -> None:
+    entry = """
+  - date: 2026-0{n}-01
+    service: example.org
+    title: Report number {n}
+    how: terms
+    who: ai_crawlers
+    sector: tech
+    status: {status}
+    sources: [https://news.example/{n}]"""
+    text = "incidents:" + "".join(
+        entry.format(n=n, status="reversed" if n == 5 else "ongoing") for n in range(1, 6)
+    )
+    app.state.incidents = parse_incidents(text)
+    html = client.get("/service/example.org").text
+    shown, folded = html.split('id="news-title"')[1].split("<details>")
+    assert [f"Report number {n}" in shown for n in range(1, 6)] == [False, False, True, True, True]
+    assert "2 earlier reports" in folded and "Report number 1" in folded
+    assert shown.count("later reversed") == 1 and "later reversed" not in folded
+    assert 'content="Report number 5 (1 May 2026, later reversed).' in html
 
 
 def test_tracker_feed_csv_and_sitemap(client: TestClient) -> None:

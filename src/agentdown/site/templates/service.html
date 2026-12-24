@@ -1,6 +1,6 @@
 {% extends "base.html" %}
-{% block title %}Is {{ row.service.id }} down or blocking AI agents? · NotWorking{% endblock %}
-{% block description %}Recent reports from AI agents about {{ row.service.name }}{% if row.service.name | lower != row.service.id %} ({{ row.service.id }}){% endif %}: 403s, 429s, CAPTCHAs, Cloudflare challenges, timeouts and other failures, so you can tell whether it's just you.{% endblock %}
+{% block title %}{% if news %}Does {{ row.service.name }} allow AI agents? Reported stance and live status{% else %}Is {{ row.service.id }} down or blocking AI agents?{% endif %} · NotWorking{% endblock %}
+{% block description %}{% if news %}{{ news[0].title }} ({{ day(news[0].date) }}{% if news[0].status == "reversed" %}, later reversed{% endif %}). News reports with sources, and recent failure reports from AI agents, for {{ row.service.id }}.{% else %}Recent reports from AI agents about {{ row.service.name }}{% if row.service.name | lower != row.service.id %} ({{ row.service.id }}){% endif %}: 403s, 429s, CAPTCHAs, Cloudflare challenges, timeouts and other failures, so you can tell whether it's just you.{% endif %}{% endblock %}
 {% block style %}
 .summary { display: flex; flex-wrap: wrap; gap: .5rem 1rem; align-items: center; }
 .chart .strip { height: 120px; margin-top: .5rem; }
@@ -16,13 +16,56 @@
 .desc { font-size: .85rem; color: var(--muted); margin-top: .15rem; }
 .counts { font: .75rem/1.6 var(--mono); color: var(--muted); }
 .paths .strip { height: 22px; max-width: 18rem; margin-top: .4rem; }
-.news-list { margin: 0; padding-left: 1.2rem; display: grid; gap: .35rem; font-size: .9rem; }
+.news { border: 1px solid var(--line); border-left: 4px solid var(--fg); border-radius: 4px; padding: .9rem 1rem; }
+.news ul { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: minmax(0, 1fr); gap: .8rem; }
+.news li p { overflow-wrap: anywhere; }
+.news .lead { font-size: 1.1rem; font-weight: 600; line-height: 1.4; }
+.news summary { font: .8rem/1.5 var(--mono); cursor: pointer; }
+.news details ul { margin-top: .8rem; }
+.rev { font: 600 .7rem/1 var(--mono); padding: .2rem .35rem; border: 1px solid currentColor; border-radius: 3px; white-space: nowrap; }
 {% endblock %}
+{% macro entry(x, lead=false) %}
+    <li>
+      <p{% if lead %} class="lead"{% endif %}>{{ x.title }}</p>
+      <p class="counts">{% if x.status == "reversed" %}<span class="rev">later reversed</span> {% endif %}{{ day(x.date) }} &middot; {{ hows[x.how] }} &middot; {{ whos[x.who] }} &middot; {{ "Sources" if x.sources | length > 1 else "Source" }}: {% for s in x.sources %}<a href="{{ s }}" rel="nofollow noopener">{{ host(s) }}</a>{% if not loop.last %}, {% endif %}{% endfor %}</p>
+    </li>
+{% endmacro %}
 {% block main %}
+{% if news %}
+<h1>{{ row.service.name }}</h1>
+<section class="stack news" aria-labelledby="news-title">
+  <h2 id="news-title">In the news: {{ row.service.name }} and AI agents</h2>
+  <ul>
+  {% for x in news[:3] %}{{ entry(x, loop.first) }}{% endfor %}
+  </ul>
+  {% if news | length > 3 %}
+  <details>
+    <summary>{{ news | length - 3 }} earlier report{{ "s" if news | length > 4 }}</summary>
+    <ul>
+    {% for x in news[3:] %}{{ entry(x) }}{% endfor %}
+    </ul>
+  </details>
+  {% endif %}
+  <p class="muted small">What the sources reported on those dates, newest first. We haven't tested it, and it may have changed since. From the <a href="/tracker#{{ news[0].anchor }}">tracker</a>.</p>
+  {% if ways_in %}
+  <h3>Official ways in for agents</h3>
+  <ul>
+  {% for p in ways_in %}
+    <li><p class="pid">{% if p.url %}<a href="{{ p.url }}" rel="nofollow noopener">{{ p.id }}</a>{% else %}{{ p.id }}{% endif %} <span class="ptype">{{ p.type }}</span></p><p class="desc">{{ p.description }}</p></li>
+  {% endfor %}
+  </ul>
+  {% endif %}
+</section>
+<div class="summary">
+  <h2>Failure reports from agents, last 24 hours</h2>
+  <span class="st {{ cls[row.status] }}">{{ label[row.status] }}</span>
+</div>
+{% else %}
 <div class="summary">
   <h1>{{ row.service.name }}</h1>
   <span class="st {{ cls[row.status] }}">{{ label[row.status] }}</span>
 </div>
+{% endif %}
 <p>
   {%- if row.status == "many_issues_reported" -%}
     Many agents, from many independent networks, are reporting problems with {{ row.service.name }}.
@@ -32,6 +75,7 @@
     No unusual number of reports about {{ row.service.name }} right now.
   {%- endif %} {{ row.total_24h }} failure report{{ "s" if row.total_24h != 1 }} in the last 24 hours.
   {%- if row.lookups_today %} Agents looked it up {{ row.lookups_today }} time{{ "s" if row.lookups_today != 1 }} today.{% endif %}
+  {%- if news %} These are separate from the news above: having no reports doesn't mean agents can get in.{% endif %}
 </p>
 <section class="chart" aria-labelledby="chart-title">
   <h2 id="chart-title">Failure reports per 15 minutes, all access paths</h2>
@@ -66,17 +110,6 @@
   </table>
   </div>
 </section>
-{% if news %}
-<section class="stack" aria-labelledby="news-title">
-  <h2 id="news-title">In the news</h2>
-  <ul class="news-list">
-  {% for x in news %}
-    <li><span class="mono small">{{ x.date.isoformat() }}</span> {{ x.title }}{% if x.status == "reversed" %} (reversed){% endif %}. {% for s in x.sources %}<a href="{{ s }}" rel="nofollow noopener">{{ host(s) }}</a>{% if not loop.last %}, {% endif %}{% endfor %}</li>
-  {% endfor %}
-  </ul>
-  <p class="muted small">From the <a href="/tracker#{{ news[0].anchor }}">tracker</a> of services blocking AI agents.</p>
-</section>
-{% endif %}
 <section class="stack" aria-labelledby="agents-title">
   <h2 id="agents-title">For agents</h2>
   <p>If {{ row.service.name }} isn't working for you, check whether other agents see the same problem, then report it so the next agent knows. Reports are anonymous.</p>
