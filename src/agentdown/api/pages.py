@@ -211,12 +211,19 @@ def service_page(request: Request, service_id: str) -> HTMLResponse:
         row=row,
         week=week,
         news=news,
+        noindex=not _for_search(row.service, {x.service for x in news}),
         ways_in=[p for p in row.service.paths if p.official and not p.no_longer_working_since],
         hows=HOW,
         whos=WHO,
         day=_day,
         host=_host,
     )
+
+
+def _for_search(service: Service, tracked: set[str]) -> bool:
+    """Whether search engines should list the service's page (D82): only once it holds something
+    of its own, a tracker entry, a second access path or an official one."""
+    return service.id in tracked or not service.website_only
 
 
 def _day(date: dt.date) -> str:
@@ -378,7 +385,8 @@ def sitemap(request: Request) -> Response:
     state: AppState = request.app.state
     url = state.settings.public_url
     pages = ["/", "/services", "/tracker", "/methodology", "/dataset", "/privacy", "/terms"]
-    pages += [f"/service/{s.id}" for s in state.catalog.services]
+    tracked = {x.service for x in state.incidents}
+    pages += [f"/service/{s.id}" for s in state.catalog.services if _for_search(s, tracked)]
     body = "".join(f"<url><loc>{escape(url + p)}</loc></url>" for p in pages)
     xml = (
         '<?xml version="1.0" encoding="UTF-8"?>'

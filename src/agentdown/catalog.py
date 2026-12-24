@@ -52,6 +52,11 @@ class Service:
     paths: tuple[AccessPath, ...]  # sorted alphabetically by id (D60)
     daily: bool = False  # the canary checks it every day
 
+    @property
+    def website_only(self) -> bool:
+        """Its only known path is one the service doesn't mark as official (D78)."""
+        return len(self.paths) == 1 and not self.paths[0].official
+
 
 @dataclass
 class Catalog:
