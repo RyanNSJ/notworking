@@ -180,7 +180,7 @@ def test_our_own_check_is_labelled(
         return body["summary"], next(p for p in body["access_paths"] if p["id"] == "xyz.com")
 
     ours = "NotWorking's own check failed on xyz.com (captcha) at 2026-10-08T12:00:00Z. "
-    report(client_from("192.0.2.50"), "xyz.com", agent_type="notworking_canary", **FAIL)
+    report(client_from("198.51.100.50"), "xyz.com", agent_type="notworking_canary", **FAIL)
     jobs.tick(cast(AppState, app.state))
     text, path = view()
     assert text == (
@@ -202,7 +202,7 @@ def test_our_own_check_is_labelled(
     assert "1 failure report in the last 7 days (captcha)" in text and ours in text
     assert "own_check_reports_24h" not in path and path["own_check_reports_7d"] == 1
 
-    report(client_from("192.0.2.50"), "example.org", agent_type="notworking_canary", **FAIL)
+    report(client_from("198.51.100.50"), "example.org", agent_type="notworking_canary", **FAIL)
     clock.advance(dt.timedelta(days=2))
     text = status(client, "example.org").json()["summary"]
     assert text.startswith("No other agents reported failures for Example Org in the last 7 days. ")

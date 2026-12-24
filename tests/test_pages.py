@@ -209,7 +209,7 @@ def test_our_own_check_is_never_credited_to_agents(
     client: TestClient, client_from: Callable[[str], TestClient], app: FastAPI, clock: FixedClock
 ) -> None:
     """D84: the canary's reports count, but every page says they're ours."""
-    canary = client_from("192.0.2.50")
+    canary = client_from("198.51.100.50")
     canary.post("/v1/report", json={"target": "xyz.com", **FAIL, "agent_type": "notworking_canary"})
     client_from("192.0.2.1").post("/v1/report", json={"target": "example.org", **FAIL})
     jobs.tick(cast(AppState, app.state))
@@ -258,7 +258,7 @@ def test_services_page_says_when_only_our_own_check_failed(
     client: TestClient, client_from: Callable[[str], TestClient]
 ) -> None:
     body = {"target": "other.net", **FAIL, "agent_type": "notworking_canary"}
-    client_from("192.0.2.50").post("/v1/report", json=body)
+    client_from("198.51.100.50").post("/v1/report", json=body)
     html = client.get("/services").text
     assert "No agent has reported a failure on a listed service in the last 24 hours." in html
     assert "No other agent has reported this one in" in html
