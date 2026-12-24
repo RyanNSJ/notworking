@@ -27,6 +27,8 @@
 #       - id: io.github.owner/server   # mcp (MCP Registry name, case-sensitive)
 #         type: mcp
 #         description: ...
+#         official: true               # optional: published by the service itself (automatic for
+#                                      # an mcp id on the service's own domain)
 #         no_longer_working_since: 2026-10-08   # optional, set by a steward
 version: 2
 services:
@@ -3101,6 +3103,11 @@ services:
     paths:
       - id: booking.com
         description: The Booking website.
+      - id: developers.booking.com/mcp-server
+        type: route
+        official: true
+        url: https://developers.booking.com/mcp-server/docs/about
+        description: Booking.com's hosted MCP server for travel search, without booking. For approved partners, with an affiliate ID and a Demand API key.
 
 
   - id: boomsupersonic.com
@@ -5394,6 +5401,7 @@ services:
         description: Context7 website for up-to-date library and framework documentation.
       - id: io.github.upstash/context7
         type: mcp
+        official: true
         description: Context7's hosted MCP server, by Upstash, that returns current documentation for software libraries.
       - id: skills.sh:intellectronica/agent-skills/context7
         description: Community skill by intellectronica on skills.sh that retrieves library documentation through the Context7 API.
@@ -7277,6 +7285,10 @@ services:
     paths:
       - id: ebay.com
         description: The eBay website.
+      - id: developer.ebay.com/develop/guides/sell/ebay-apis-mcp-server-agentic-ai-assistant
+        type: route
+        official: true
+        description: eBay's MCP server for its APIs, run locally and read-only in production. Needs eBay developer keys, and eBay approves production use of its Buy APIs.
 
 
   - id: ebrandvalue.com
@@ -8390,6 +8402,7 @@ services:
         description: Firecrawl web scraping API website.
       - id: io.github.firecrawl/firecrawl-mcp-server
         type: mcp
+        official: true
         description: Firecrawl's hosted MCP server for searching, scraping and crawling web pages.
       - id: skills.sh:firecrawl/cli/firecrawl
         description: Skill published by Firecrawl on skills.sh for web search and page extraction through the Firecrawl command-line tool.
@@ -9799,6 +9812,7 @@ services:
         description: GitHub code hosting website.
       - id: io.github.github/github-mcp-server
         type: mcp
+        official: true
         description: GitHub's MCP server for repositories, issues, pull requests and Actions. The hosted endpoint requires GitHub authentication.
       - id: skills.sh:github/awesome-copilot/gh-cli
         description: Skill from GitHub's awesome-copilot repository on skills.sh describing how to use the gh command-line tool.
@@ -10173,6 +10187,7 @@ services:
         description: Grafana website and Grafana Cloud.
       - id: io.github.grafana/mcp-grafana
         type: mcp
+        official: true
         description: Grafana's MCP server for dashboards, data sources, alerts and incidents, with a hosted endpoint for Grafana Cloud.
       - id: skills.sh:grafana/skills/dashboarding
         description: Skill published by Grafana on skills.sh for building and changing Grafana dashboards through the HTTP API.
@@ -18781,6 +18796,7 @@ services:
         description: PostHog's remote MCP server.
       - id: io.github.PostHog/mcp
         type: mcp
+        official: true
         description: PostHog's hosted MCP server for product analytics, feature flags and insights.
         no_longer_working_since: 2026-12-01
       - id: posthog.com
@@ -19588,6 +19604,7 @@ services:
     paths:
       - id: com.railway/mcp
         type: mcp
+        official: true
         description: Railway's hosted MCP server for Railway projects, services and deployments.
       - id: railway.app
         description: Railway's former website domain; it redirects to railway.com.
@@ -20310,6 +20327,18 @@ services:
     paths:
       - id: respan.ai
         description: The respan.ai website.
+
+
+  - id: resy.com
+    name: Resy
+    daily: true
+    paths:
+      - id: blog.resy.com/newsroom/resy-restaurants-claude-anthropic
+        type: route
+        official: true
+        description: Resy's connector for Claude, for finding U.S. restaurants and available tables. Booking finishes on Resy.
+      - id: resy.com
+        description: The Resy website.
 
 
   - id: retailreadyai.com
@@ -21679,6 +21708,7 @@ services:
     paths:
       - id: io.github.getsentry/sentry-mcp
         type: mcp
+        official: true
         description: Sentry's hosted MCP server for errors, issues and performance data.
       - id: sentry.io
         description: Sentry error and performance monitoring website.
@@ -27507,6 +27537,11 @@ services:
     paths:
       - id: walmart.com
         description: The Walmart website.
+      - id: walmart.com/agents
+        type: route
+        official: true
+        url: https://www.walmart.com/agents
+        description: Walmart Agent Gateway, which connects AI agents to Walmart shopping. An early beta, by invitation, with a request form.
 
 
   - id: wandb.ai
@@ -28318,6 +28353,19 @@ services:
         description: The x1.new website.
 
 
+  - id: x.com
+    name: X
+    aliases: [twitter]
+    daily: true
+    paths:
+      - id: docs.x.com/tools/mcp
+        type: route
+        official: true
+        description: X's hosted MCP server for the X API, with a read-only mode. Needs an X developer app and prepaid credits, charged per use.
+      - id: x.com
+        description: The X website.
+
+
   - id: xata.io
     name: Xata
     paths:
@@ -28404,6 +28452,18 @@ services:
     paths:
       - id: yellowfin.com
         description: The yellowfin.com website.
+
+
+  - id: yelp.com
+    name: Yelp
+    daily: true
+    paths:
+      - id: business.yelp.com/data/products/ai-api
+        type: route
+        official: true
+        description: Yelp's AI API for local search, with an open-source MCP server. Needs an API key. There's a free trial on request with a company email, then a charge per call.
+      - id: yelp.com
+        description: The Yelp website.
 
 
   - id: yemaachi.com

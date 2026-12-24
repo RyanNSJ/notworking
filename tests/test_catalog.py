@@ -89,6 +89,7 @@ services:
         ),
         ("      - id: s.com\n        description: ''", "needs a description"),
         ("      - id: s.com\n        description: d\n        colour: red", "unknown fields"),
+        ("      - id: s.com\n        description: d\n        official: maybe", "true or false"),
         (
             "      - id: s.com\n        description: d\n      - id: s.com\n        description: d",
             "twice",
@@ -109,6 +110,20 @@ def test_subdomain_route_ids_are_valid() -> None:
     assert paths["food.s.com/sg/en"].type == "route"
     assert paths["food.s.com/sg/en"].url == "https://food.s.com/sg/en"
     assert paths["login.s.com"].url == "https://login.s.com/in"
+
+
+def test_official_paths_are_marked_or_on_the_services_own_domain() -> None:
+    text = _one(
+        "      - {id: com.s/mcp, type: mcp, description: d}\n"
+        "      - {id: com.s.api/mcp, type: mcp, description: d}\n"
+        "      - {id: com.s.old/mcp, type: mcp, description: d, official: false}\n"
+        "      - {id: com.notours/mcp, type: mcp, description: d}\n"
+        "      - {id: io.github.s/mcp, type: mcp, description: d}\n"
+        "      - {id: dev.s.com/api, type: route, description: d, official: true}\n"
+        "      - {id: s.com, description: d}"
+    )
+    official = {p.id for p in parse_catalog(text).services[0].paths if p.official}
+    assert official == {"com.s/mcp", "com.s.api/mcp", "dev.s.com/api"}
 
 
 def test_empty_catalogue_is_valid() -> None:

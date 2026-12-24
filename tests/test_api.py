@@ -43,6 +43,9 @@ def test_service_view_shape(client: TestClient) -> None:
     assert all(p["status"] == "no_reported_issues" for p in body["access_paths"])
     retired = next(p for p in body["access_paths"] if p["id"] == "clawhub:def/xyz")
     assert retired["no_longer_working_since"] == "2026-09-01"
+    assert [p["id"] for p in body["access_paths"] if p.get("official")] == [
+        "developers.xyz.com/api"
+    ]
     assert body["please_report"]["message"] == PLEASE_REPORT
     assert body["please_report"]["url"] == f"{PUBLIC_URL}/v1/report"
     assert body["please_report"]["example"]["target"] == "xyz.com/booking"

@@ -8,7 +8,7 @@ agents, so the rules are enforced in code, not just by review.
 import datetime as dt
 import re
 from collections import defaultdict
-from dataclasses import dataclass, field
+from dataclasses import dataclass, field, replace
 from pathlib import Path
 from urllib.parse import urlsplit
 
@@ -39,6 +39,7 @@ class AccessPath:
     description: str
     url: str | None = None
     no_longer_working_since: dt.date | None = None
+    official: bool | None = None  # published by the service itself (D78); None: not known
 
 
 @dataclass(frozen=True)
@@ -126,7 +127,7 @@ def _path(where: str, raw: object) -> AccessPath:
     where = f"{where} path {pid}"
     if ptype is not None and ptype not in PATH_TYPES:
         raise _fail(where, f"type must be one of {', '.join(PATH_TYPES)}")
-    unknown = set(raw) - {"id", "type", "description", "url", "no_longer_working_since"}
+    unknown = set(raw) - {"id", "type", "description", "url", "no_longer_working_since", "official"}
     if unknown:
         raise _fail(where, f"unknown fields: {', '.join(sorted(unknown))}")
 
@@ -167,7 +168,18 @@ def _path(where: str, raw: object) -> AccessPath:
     since = raw.get("no_longer_working_since")
     if since is not None and not isinstance(since, dt.date):
         raise _fail(where, "no_longer_working_since must be a date like 2026-10-08")
-    return AccessPath(canon_type, pid, _description(where, raw.get("description")), url, since)
+    official = raw.get("official")
+    if official is not None and not isinstance(official, bool):
+        raise _fail(where, "official must be true or false")
+    description = _description(where, raw.get("description"))
+    return AccessPath(canon_type, pid, description, url, since, official)
+
+
+def _own_mcp(service_id: str, path: AccessPath) -> bool:
+    """An MCP Registry namespace is a verified reversed domain (com.example.mcp/server), so one
+    on the service's own domain is the service's."""
+    domain = ".".join(reversed(path.id.partition("/")[0].lower().split(".")))
+    return path.type == "mcp" and f".{domain}".endswith(f".{service_id}")
 
 
 def _service(raw: object) -> Service:
@@ -195,6 +207,9 @@ def _service(raw: object) -> Service:
     parsed = [_path(where, p) for p in paths]
     if len({p.id for p in parsed}) != len(parsed):
         raise _fail(where, "a path is listed twice")
+    parsed = [
+        replace(p, official=True) if p.official is None and _own_mcp(sid, p) else p for p in parsed
+    ]
     return Service(
         id=sid,
         name=" ".join(name.split()),

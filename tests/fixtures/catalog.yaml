@@ -13,6 +13,10 @@ services:
       - id: login.xyz.com
         type: route
         description: XYZ's sign-in pages on their own subdomain.
+      - id: developers.xyz.com/api
+        type: route
+        official: true
+        description: XYZ's booking API. Needs a "free" key.
       - id: clawhub:abc/xyz-booking
         description: ClawHub skill by abc. Books tables on the XYZ website using browser automation.
       - id: clawhub:def/xyz
