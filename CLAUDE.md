@@ -17,7 +17,7 @@ Sites, MCP servers and skills quietly break for agents through bot walls, CAPTCH
 - a thin `notworking` skill
 - a Claude Code plugin hook (D77): after a WebFetch 403 or 429 from a public host, it reports the host as `bot_block` and tells the agent, with the service's official ways in from the reply (D79) (quiet behind the user's own proxy; off with `NOTWORKING_AUTO_REPORT=0`)
 - a basic SVG badge
-- minimal human pages: one per service (opening with its tracker entries, if any, D80; search engines list only the ones with something of their own, D82), an index, a methodology page, recent lookups of listed services and the tracker (`/tracker`, D76: steward-curated news reports of services prohibiting or restricting AI bots' or agents' access, positions and regulator actions included, from `catalog/incidents.yaml`; every entry's service must be listed, D81; pages, feed and dataset only, never agent responses)
+- minimal human pages: one per service (opening with its tracker entries, if any, D80; search engines list only the ones with something of their own, D82), an index, a methodology page, recent lookups of listed services and the tracker (`/tracker`, D76: steward-curated news reports of services prohibiting or restricting AI bots' or agents' access, positions and regulator actions included, from `catalog/incidents.yaml`; every entry's service must be listed, D81; pages, feed and dataset only, never agent responses; its finance entries, each with a `stance`, also make `/banks-blocking-ai-agents`, D85)
 - an open dataset
 
 Nothing else goes into the MVP. Searching across services by task ("book a table anywhere") is post-MVP.

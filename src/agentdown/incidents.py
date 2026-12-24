@@ -33,7 +33,27 @@ WHO = {
 }
 SECTORS = ("shopping", "finance", "news", "travel", "social", "tech", "government")  # chart order
 STATUSES = ("ongoing", "reversed")
-FIELDS = {"date", "service", "title", "how", "who", "sector", "status", "sources"}
+# A finance entry's position on agents, strongest first: (group heading, label) on the banks page
+# (D85). `other` entries stay off it.
+STANCES = {
+    "blocks": ("Say they block AI agents", "says it blocks"),
+    "reported_block": ("Reported to block AI agents", "reported to block"),
+    "bars": ("Don't allow AI agents", "doesn't allow"),
+    "bars_logins": ("Bar sharing logins with AI agents", "bars sharing logins"),
+    "limits": ("Limit AI agents, or are working on a block", "limits"),
+    "warns": ("Warn customers, or hold them responsible", "warns"),
+    "calls": ("Refuse or limit phone calls from AI assistants", "limits calls"),
+    "allows": ("Allow AI agents", "allows"),
+}
+FIRMS = {  # a finance service that isn't a bank
+    "broker": "broker",
+    "card": "card issuer",
+    "payments": "payments app",
+    "software": "runs banks' apps",
+}
+FIELDS = {
+    "date", "service", "title", "how", "who", "sector", "stance", "firm", "status", "sources",
+}  # fmt: skip
 
 
 @dataclass(frozen=True)
@@ -47,6 +67,8 @@ class Incident:
     sector: str
     status: str
     sources: tuple[str, ...]
+    stance: str = ""  # finance only: one of STANCES, or "other"
+    firm: str = ""  # finance only: one of FIRMS, empty for a bank
 
 
 def _fail(where: str, msg: str) -> CatalogError:
@@ -71,6 +93,14 @@ def _incident(i: int, raw: object) -> Incident:
     for key, allowed in (("how", HOW), ("who", WHO), ("sector", SECTORS), ("status", STATUSES)):
         if raw.get(key) not in allowed:
             raise _fail(where, f"{key} must be one of {', '.join(allowed)}")
+    stance, firm = raw.get("stance"), raw.get("firm")
+    if raw["sector"] != "finance":
+        if stance is not None or firm is not None:
+            raise _fail(where, "stance and firm are for finance entries only")
+    elif stance not in (*STANCES, "other"):
+        raise _fail(where, f"finance needs a stance, one of {', '.join(STANCES)} or other")
+    elif firm is not None and firm not in FIRMS:
+        raise _fail(where, f"firm must be one of {', '.join(FIRMS)}, or left out for a bank")
     sources = raw.get("sources")
     if (
         not isinstance(sources, list)
@@ -88,6 +118,8 @@ def _incident(i: int, raw: object) -> Incident:
         raw["sector"],
         raw["status"],
         tuple(sources),
+        stance or "",
+        firm or "",
     )
 
 

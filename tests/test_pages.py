@@ -309,7 +309,7 @@ def test_robots_and_sitemap_for_search_engines(client: TestClient) -> None:
     sitemap = client.get("/sitemap.xml")
     assert sitemap.headers["content-type"].startswith("application/xml")
     assert f"<loc>{PUBLIC_URL}/service/xyz.com</loc>" in sitemap.text
-    assert sitemap.text.count("<url>") == 7 + 3  # the fixed pages plus one per service
+    assert sitemap.text.count("<url>") == 8 + 3  # the fixed pages plus one per service
 
 
 def test_search_engines_list_only_service_pages_with_something_of_their_own(
@@ -463,6 +463,45 @@ def test_service_page_marks_reversed_and_folds_older_incidents(
     assert "2 earlier reports" in folded and "Report number 1" in folded
     assert shown.count("later reversed") == 1 and "later reversed" not in folded
     assert 'content="Report number 5 (1 May 2026, later reversed).' in html
+
+
+def test_banks_page_groups_each_bank_by_its_position(client: TestClient, app: FastAPI) -> None:
+    def entry(service: str, date: str, title: str, extra: str) -> str:
+        return (
+            f"\n  - {{date: {date}, service: {service}, title: {title}, how: terms, "
+            f"who: user_agents, sector: finance, {extra}, sources: [https://news.example/a]}}"
+        )
+
+    app.state.incidents = parse_incidents(
+        "incidents:"
+        + entry("xyz.com", "2026-10-05", "XYZ warned customers", "stance: warns, status: ongoing")
+        + entry("xyz.com", "2026-10-01", "XYZ said it blocks", "stance: blocks, status: ongoing")
+        + entry("example.org", "2026-09-01", "Example let go", "stance: bars, status: reversed")
+        + entry(
+            "other.net",
+            "2026-08-01",
+            "Other barred it",
+            "stance: bars, firm: broker, status: ongoing",
+        )
+        + entry("other.net", "2026-07-01", "A fine for Other", "stance: other, status: ongoing")
+    )
+    html = client.get("/banks-blocking-ai-agents").text
+    assert "<p>XYZ Booking says it blocks AI agents.</p>" in html
+    assert "up to 5 Oct 2026" in html
+    main = html.split("<main>")[1]
+    assert main.index("XYZ said it blocks") < main.index("XYZ warned customers")  # the strongest
+    assert main.count('<li id="xyz.com">') == 1
+    assert "Say they block AI agents (1)" in main and "Dropped their position (1)" in main
+    others = main.split("Not banks")[1]
+    assert "Other barred it" in others and ">broker<" in others and "A fine for Other" not in main
+    assert "Official way in: " in main and "developers.xyz.com/api" in main
+    assert 'href="/banks-blocking-ai-agents"' in client.get("/tracker").text
+    assert 'href="/banks-blocking-ai-agents"' in client.get("/service/xyz.com").text
+    assert "/banks-blocking-ai-agents</loc>" in client.get("/sitemap.xml").text
+    assert "banks" not in client.get("/v1/status", params={"target": "xyz.com"}).text  # D76
+
+    app.state.incidents = ()
+    assert client.get("/banks-blocking-ai-agents").status_code == 200
 
 
 def test_tracker_feed_csv_and_sitemap(client: TestClient) -> None:

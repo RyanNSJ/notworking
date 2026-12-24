@@ -23,7 +23,7 @@ from markupsafe import Markup, escape
 from agentdown import detector, publish, store
 from agentdown.catalog import AccessPath, Service
 from agentdown.detector import ISSUES, LEVELS, MANY, NONE
-from agentdown.incidents import HOW, SECTORS, WHO
+from agentdown.incidents import FIRMS, HOW, SECTORS, STANCES, WHO, Incident
 from agentdown.service import AppState
 from agentdown.store import DAY_BUCKETS, DayActivity, PathCounts
 
@@ -282,12 +282,17 @@ def service_page(request: Request, service_id: str) -> HTMLResponse:
         last_check=max(checks, key=lambda x: x[:2], default=None),
         news=news,
         noindex=not _for_search(row.service, {x.service for x in news}),
-        ways_in=[p for p in row.service.paths if p.official and not p.no_longer_working_since],
+        ways_in=_ways_in(row.service),
+        in_banks=any(x.stance in STANCES for x in news),
         hows=HOW,
         whos=WHO,
         day=_day,
         host=_host,
     )
+
+
+def _ways_in(service: Service) -> list[AccessPath]:
+    return [p for p in service.paths if p.official and not p.no_longer_working_since]
 
 
 def _for_search(service: Service, tracked: set[str]) -> bool:
@@ -377,6 +382,92 @@ def tracker(request: Request, how: str = "", who: str = "", sector: str = "") ->
         whos={k: (v, count("who", k)) for k, v in WHO.items()},
         sectors={k: count("sector", k) for k in SECTORS},
         services=state.catalog.by_id,
+        host=_host,
+    )
+
+
+@dataclass
+class BankRow:
+    service: Service
+    stance: str  # a STANCES key, or "reversed"
+    entries: list[Incident]  # the one the stance rests on, then the rest, newest first
+    firm: str  # what it is when it isn't a bank, else empty
+    ways_in: list[AccessPath]
+
+
+def bank_rows(state: AppState) -> list[BankRow]:
+    """Every finance service in the tracker with a stance (D85), by name. A service with several
+    entries takes its strongest ongoing one, or `reversed` when none is ongoing."""
+    by_service: dict[str, list[Incident]] = {}
+    for x in state.incidents:  # newest first
+        if x.stance in STANCES:
+            by_service.setdefault(x.service, []).append(x)
+    order, rows = list(STANCES), []
+    for sid, entries in by_service.items():
+        ongoing = [x for x in entries if x.status == "ongoing"]
+        lead = min(ongoing, key=lambda x: order.index(x.stance), default=entries[0])
+        rows.append(
+            BankRow(
+                state.catalog.by_id[sid],
+                lead.stance if ongoing else "reversed",
+                [lead, *(x for x in entries if x is not lead)],
+                next((FIRMS[x.firm] for x in entries if x.firm), ""),
+                _ways_in(state.catalog.by_id[sid]),
+            )
+        )
+    return sorted(rows, key=lambda r: r.service.name.lower())
+
+
+def _names(rows: list[BankRow], most: int = 6) -> str:
+    names = [r.service.name for r in rows]
+    if len(names) > most:
+        names = [*names[: most - 1], f"{len(names) - most + 1} others"]
+    return names[0] if len(names) == 1 else f"{', '.join(names[:-1])} and {names[-1]}"
+
+
+def bank_answer(banks: list[BankRow]) -> str:
+    """The banks page's answer in a sentence or two, from the counts, saying how each is known."""
+    count = Counter(b.stance for b in banks)
+    out = []
+    if rows := [b for b in banks if b.stance == "blocks"]:
+        verb = "says it blocks" if len(rows) == 1 else "say they block"
+        out.append(f"{_names(rows)} {verb} AI agents.")
+    parts = [
+        f"{n} {one if n == 1 else many}"
+        for n, one, many in (
+            (count["reported_block"], "is reported to block them", "are reported to block them"),
+            (count["bars"], "doesn't allow them", "don't allow them"),
+            (count["allows"], "allows them", "allow them"),
+        )
+        if n
+    ]
+    if parts:
+        listed = parts[0] if len(parts) == 1 else f"{', '.join(parts[:-1])} and {parts[-1]}"
+        out.append(
+            f"Of the {len(banks)} banks in our tracker, {'another ' if out else ''}{listed}."
+        )
+    return " ".join(out)
+
+
+@router.api_route("/banks-blocking-ai-agents", methods=["GET", "HEAD"])
+def banks(request: Request) -> HTMLResponse:
+    """The tracker's finance entries, one row per bank, grouped by its position (D85)."""
+    state: AppState = request.app.state
+    rows = bank_rows(state)
+    only_banks = [r for r in rows if not r.firm]
+    heads = {k: head for k, (head, _) in STANCES.items()} | {"reversed": "Dropped their position"}
+    grouped = [(k, h, [r for r in only_banks if r.stance == k]) for k, h in heads.items()]
+    return _page(
+        request,
+        "banks.html",
+        banks=only_banks,
+        groups=[g for g in grouped if g[2]],
+        firms=[r for r in rows if r.firm],
+        answer=bank_answer(only_banks),
+        tags={k: tag for k, (_, tag) in STANCES.items()} | {"reversed": "reversed"},
+        updated=max((x.date for r in rows for x in r.entries), default=None),
+        hows=HOW,
+        day=_day,
         host=_host,
     )
 
@@ -476,7 +567,10 @@ def robots(request: Request) -> Response:
 def sitemap(request: Request) -> Response:
     state: AppState = request.app.state
     url = state.settings.public_url
-    pages = ["/", "/services", "/tracker", "/methodology", "/dataset", "/privacy", "/terms"]
+    pages = [
+        "/", "/services", "/tracker", "/banks-blocking-ai-agents", "/methodology", "/dataset",
+        "/privacy", "/terms",
+    ]  # fmt: skip
     tracked = {x.service for x in state.incidents}
     pages += [f"/service/{s.id}" for s in state.catalog.services if _for_search(s, tracked)]
     body = "".join(f"<url><loc>{escape(url + p)}</loc></url>" for p in pages)
@@ -573,8 +667,9 @@ def incidents_csv(request: Request) -> Response:
             x.sector,
             x.status,
             ";".join(x.sources),
+            x.stance,
         ]
         for x in state.incidents
     ]
-    header = ["date", "service", "title", "how", "who", "sector", "status", "sources"]
+    header = ["date", "service", "title", "how", "who", "sector", "status", "sources", "stance"]
     return _csv(rows, header, "notworking-incidents.csv")
