@@ -1,6 +1,7 @@
 {% extends "base.html" %}
 {% block title %}Dataset · NotWorking{% endblock %}
 {% block description %}Open data from NotWorking: daily report counts and status changes for every listed access path. CC BY 4.0.{% endblock %}
+{% block structured %}<script type="application/ld+json">{{ datasets | tojson }}</script>{% endblock %}
 {% block main %}
 <div class="prose">
   <h1>Dataset</h1>

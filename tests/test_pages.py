@@ -3,9 +3,10 @@
 import csv
 import datetime as dt
 import io
+import json
 import re
 from collections.abc import Callable
-from typing import cast
+from typing import Any, cast
 
 import sqlalchemy as sa
 from fastapi import FastAPI
@@ -273,6 +274,27 @@ services:
     assert "/service/bare.com" in client.get("/services").text  # still linked
     assert "Disallow: /service" not in client.get("/robots.txt").text  # so the tag can be read
     assert noindex not in client.get("/").text
+
+
+def test_structured_data_names_the_site_and_its_datasets(client: TestClient) -> None:
+    def data(path: str) -> Any:
+        html = client.get(path).text
+        return json.loads(
+            html.split('<script type="application/ld+json">')[1].split("</script>")[0]
+        )
+
+    assert data("/") == {
+        "@context": "https://schema.org",
+        "@type": "WebSite",
+        "name": "NotWorking",
+        "alternateName": "notworking.io",
+        "url": f"{PUBLIC_URL}/",
+    }
+    files = [d["contentUrl"] for s in data("/dataset") for d in s["distribution"]]
+    assert len(files) == 3 and all(
+        client.head(f.removeprefix(PUBLIC_URL)).status_code == 200 for f in files
+    )
+    assert "application/ld+json" not in client.get("/service/xyz.com").text
 
 
 def test_service_page_is_findable_and_tells_agents_what_to_do(client: TestClient) -> None:

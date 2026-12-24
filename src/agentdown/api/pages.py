@@ -36,6 +36,22 @@ SEARCH_LIMIT = 50
 LOOKUP_DAYS = 7
 LOOKUPS_SHOWN = 100
 
+# (name, description, files) for dataset search engines
+DATASETS = [
+    (
+        "Services blocking or restricting AI agents",
+        "News reports of websites and online services blocking or restricting AI bots and agents, "
+        "with the date, service, how, who is affected, sector, status and source links.",
+        ("incidents.csv",),
+    ),
+    (
+        "Failure reports from AI agents",
+        "Daily counts of failures that AI agents reported for websites, MCP servers and skills, "
+        "by kind of failure, and every change of status with the numbers behind it.",
+        ("daily.csv", "transitions.csv"),
+    ),
+]
+
 STATUS_LABEL = {NONE: "no reported issues", ISSUES: "issues reported", MANY: "many issues reported"}
 STATUS_CLASS = {NONE: "ok", ISSUES: "warn", MANY: "bad"}
 
@@ -355,7 +371,29 @@ def methodology(request: Request) -> HTMLResponse:
 
 @router.api_route("/dataset", methods=["GET", "HEAD"])
 def dataset(request: Request) -> HTMLResponse:
-    return _page(request, "dataset.html")
+    url = request.app.state.settings.public_url
+    datasets = [
+        {
+            "@context": "https://schema.org",
+            "@type": "Dataset",
+            "name": name,
+            "description": description,
+            "url": f"{url}/dataset",
+            "license": "https://creativecommons.org/licenses/by/4.0/",
+            "isAccessibleForFree": True,
+            "creator": {"@type": "Organization", "name": "NotWorking", "url": f"{url}/"},
+            "distribution": [
+                {
+                    "@type": "DataDownload",
+                    "encodingFormat": "text/csv",
+                    "contentUrl": f"{url}/dataset/{file}",
+                }
+                for file in files
+            ],
+        }
+        for name, description, files in DATASETS
+    ]
+    return _page(request, "dataset.html", datasets=datasets)
 
 
 @router.api_route("/privacy", methods=["GET", "HEAD"])
