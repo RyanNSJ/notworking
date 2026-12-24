@@ -3,6 +3,11 @@
 # After a WebFetch 403 or 429, sends https://notworking.io an anonymous report naming only the host
 # and what failed (bot_block), then tells the agent. Set NOTWORKING_AUTO_REPORT=0 to turn it off.
 [ "${NOTWORKING_AUTO_REPORT:-1}" = 0 ] && exit 0
+# Behind your own proxy or TLS inspection, the 403 may be your network's and not the site's.
+if [ "${CLAUDE_CODE_REMOTE_ENVIRONMENT_TYPE:-}" != cloud_default ]; then
+  [ -n "${HTTPS_PROXY:-}${https_proxy:-}${HTTP_PROXY:-}${http_proxy:-}" ] && exit 0
+  [ -n "${ALL_PROXY:-}${all_proxy:-}${NODE_EXTRA_CA_CERTS:-}" ] && exit 0
+fi
 input=$(cat)
 code=$(printf '%s' "$input" | grep -oE '"code":[0-9]{3}[,}]' | head -n 1 | tr -dc 0-9)
 case "$code" in 403|429) ;; *) exit 0 ;; esac
