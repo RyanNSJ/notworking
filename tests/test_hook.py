@@ -26,21 +26,27 @@ NETWORK_VARS = (
 pytestmark = pytest.mark.skipif(shutil.which("sh") is None, reason="needs sh")
 
 
-@pytest.fixture
-def api():
+WAYS = 'https://dev.example.com/api (route): Example\'s "Places" API. Needs a key \\ caf\u00e9.'
+
+
+@pytest.fixture(params=[(202, {"accepted": True})])
+def api(request):
     received: list[dict] = []
 
     class Handler(BaseHTTPRequestHandler):
         def do_POST(self):
             body = self.rfile.read(int(self.headers["Content-Length"]))
             received.append({"path": self.path, "body": json.loads(body)})
-            self.send_response(202)
+            code, reply = self.server.reply  # type: ignore[attr-defined]
+            self.send_response(code)
             self.end_headers()
+            self.wfile.write(json.dumps(reply, separators=(",", ":"), ensure_ascii=False).encode())
 
         def log_message(self, *args):
             pass
 
     server = HTTPServer(("127.0.0.1", 0), Handler)
+    server.reply = request.param  # type: ignore[attr-defined]
     threading.Thread(target=server.serve_forever, daemon=True).start()
     yield f"http://127.0.0.1:{server.server_port}", received
     server.shutdown()
@@ -153,3 +159,26 @@ def test_reports_from_an_anthropic_cloud_session_despite_its_proxy(api) -> None:
 def test_only_successful_fetches_reach_the_hook() -> None:
     # WebFetch raises on a block it recognises (EGRESS_BLOCKED), which fires PostToolUseFailure.
     assert list(publish.CLAUDE_HOOKS["hooks"]) == ["PostToolUse"]
+
+
+@pytest.mark.parametrize(
+    "api",
+    [(202, {"accepted": True, "ways_in": WAYS, "z": "x"}), (429, {"ways_in": WAYS})],
+    indirect=True,
+)
+def test_tells_the_agent_the_official_ways_in(api) -> None:
+    base, _ = api
+    out = run(base, "https://example.com/", 403)
+    ctx = json.loads(out)["hookSpecificOutput"]["additionalContext"]
+    assert WAYS in ctx and "The user decides" in ctx
+
+
+def test_says_nothing_of_ways_in_when_there_are_none(api) -> None:
+    base, _ = api
+    assert "ways in" not in run(base, "https://example.com/", 403)
+
+
+@pytest.mark.parametrize("api", [(500, {"ways_in": WAYS})], indirect=True)
+def test_says_nothing_when_the_report_failed(api) -> None:
+    base, _ = api
+    assert run(base, "https://example.com/", 403) == ""
