@@ -41,7 +41,7 @@ STANCES = {
     "bars": ("Don't allow AI agents", "doesn't allow"),
     "bars_logins": ("Bar sharing logins with AI agents", "bars sharing logins"),
     "limits": ("Limit AI agents, or are working on a block", "limits or plans to"),
-    "warns": ("Warn customers, or hold them responsible", "warns"),
+    "warns": ("Warn customers, or hold them responsible", "warning or own risk"),
     "calls": ("Refuse or limit phone calls from AI assistants", "limits calls"),
     "allows": ("Allow AI agents", "allows"),
 }
