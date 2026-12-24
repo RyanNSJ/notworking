@@ -6,6 +6,8 @@
 <title>{% block title %}NotWorking{% endblock %}</title>
 <meta name="description" content="{% block description %}Downdetector for AI agents. {{ site_description }}{% endblock %}">
 <link rel="canonical" href="{{ public_url }}{{ request.url.path }}">
+{% if noindex %}<meta name="robots" content="noindex">
+{% endif %}
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="NotWorking">
 <meta property="og:url" content="{{ public_url }}{{ request.url.path }}">

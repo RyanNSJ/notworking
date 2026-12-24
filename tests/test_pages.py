@@ -13,6 +13,7 @@ from fastapi.testclient import TestClient
 
 from agentdown import jobs
 from agentdown.api.v1 import BADGE, BADGE_LEFT
+from agentdown.catalog import parse_catalog
 from agentdown.core.clock import FixedClock
 from agentdown.db.schema import checks_hourly
 from agentdown.incidents import parse_incidents
@@ -247,6 +248,31 @@ def test_robots_and_sitemap_for_search_engines(client: TestClient) -> None:
     assert sitemap.headers["content-type"].startswith("application/xml")
     assert f"<loc>{PUBLIC_URL}/service/xyz.com</loc>" in sitemap.text
     assert sitemap.text.count("<url>") == 7 + 3  # the fixed pages plus one per service
+
+
+def test_search_engines_list_only_service_pages_with_something_of_their_own(
+    client: TestClient, app: FastAPI
+) -> None:
+    cast(AppState, app.state).catalog = parse_catalog("""
+version: 1
+services:
+  - {id: xyz.com, name: In the tracker, paths: [{id: xyz.com, description: d}]}
+  - {id: two.com, name: Two paths, paths: [{id: two.com, description: d},
+      {id: two.com/api, type: route, description: d}]}
+  - {id: own.com, name: Official, paths: [{id: com.own/mcp, type: mcp, description: d}]}
+  - {id: bare.com, name: Bare, paths: [{id: bare.com, description: d}]}
+""")
+    noindex = '<meta name="robots" content="noindex">'
+    sitemap = client.get("/sitemap.xml").text
+    for service in ("xyz.com", "two.com", "own.com"):
+        assert noindex not in client.get(f"/service/{service}").text
+        assert f"{PUBLIC_URL}/service/{service}</loc>" in sitemap
+    page = client.get("/service/bare.com")
+    assert page.status_code == 200 and noindex in page.text
+    assert "/service/bare.com" not in sitemap
+    assert "/service/bare.com" in client.get("/services").text  # still linked
+    assert "Disallow: /service" not in client.get("/robots.txt").text  # so the tag can be read
+    assert noindex not in client.get("/").text
 
 
 def test_service_page_is_findable_and_tells_agents_what_to_do(client: TestClient) -> None:
