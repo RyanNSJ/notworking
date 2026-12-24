@@ -11,6 +11,18 @@ import pytest
 
 from agentdown import publish
 
+# Set on a dev machine behind a proxy, and the hook stays quiet there.
+NETWORK_VARS = (
+    "HTTPS_PROXY",
+    "https_proxy",
+    "HTTP_PROXY",
+    "http_proxy",
+    "ALL_PROXY",
+    "all_proxy",
+    "NODE_EXTRA_CA_CERTS",
+    "CLAUDE_CODE_REMOTE_ENVIRONMENT_TYPE",
+)
+
 pytestmark = pytest.mark.skipif(shutil.which("sh") is None, reason="needs sh")
 
 
@@ -48,7 +60,7 @@ def run(base_url: str, url: str, code: int, env: dict | None = None) -> str:
         capture_output=True,
         text=True,
         timeout=30,
-        env={**os.environ, **(env or {})},
+        env={k: v for k, v in os.environ.items() if k not in NETWORK_VARS} | (env or {}),
     )
     assert out.returncode == 0, out.stderr
     return out.stdout
@@ -103,3 +115,41 @@ def test_off_switch(api) -> None:
     base, received = api
     assert run(base, "https://example.com/", 403, {"NOTWORKING_AUTO_REPORT": "0"}) == ""
     assert received == []
+
+
+@pytest.mark.parametrize(
+    "var,value",
+    [
+        ("HTTPS_PROXY", "http://proxy.acme.example:3128"),
+        ("https_proxy", "http://proxy.acme.example:3128"),
+        ("HTTP_PROXY", "http://proxy.acme.example:3128"),
+        ("ALL_PROXY", "socks5://127.0.0.1:1080"),
+        ("NODE_EXTRA_CA_CERTS", "/etc/ssl/acme-root.pem"),
+    ],
+)
+def test_sends_nothing_when_the_403_may_come_from_the_users_own_network(api, var, value) -> None:
+    base, received = api
+    assert run(base, "https://example.com/", 403, {var: value}) == ""
+    assert received == []
+
+
+def test_an_empty_proxy_variable_is_no_proxy(api) -> None:
+    base, received = api
+    run(base, "https://example.com/", 403, {"HTTPS_PROXY": ""})
+    assert len(received) == 1
+
+
+def test_reports_from_an_anthropic_cloud_session_despite_its_proxy(api) -> None:
+    base, received = api
+    env = {
+        "CLAUDE_CODE_REMOTE_ENVIRONMENT_TYPE": "cloud_default",
+        "HTTPS_PROXY": "http://127.0.0.1:44137",
+        "NO_PROXY": "127.0.0.1",
+    }
+    run(base, "https://example.com/", 403, env)
+    assert len(received) == 1
+
+
+def test_only_successful_fetches_reach_the_hook() -> None:
+    # WebFetch raises on a block it recognises (EGRESS_BLOCKED), which fires PostToolUseFailure.
+    assert list(publish.CLAUDE_HOOKS["hooks"]) == ["PostToolUse"]
