@@ -280,12 +280,13 @@ def submit_report(
 
 def badge_status(state: AppState, target: str, type_: str | None = None) -> str:
     """The status a badge shows: the target's, or a service's most raised path (listed or not,
-    D71). Anything that can't be resolved to one target shows `unknown`."""
+    D71), or `own_check_only` when only our own check failed (D84). Anything that can't be
+    resolved to one target shows `unknown`."""
     service = state.catalog.by_id.get(target.strip().lower()) if type_ is None else None
     if service is not None:  # a service id means the whole service, even if it's also a site
         with state.engine.connect() as conn:
             counts = store.path_counts(conn, [p.id for p in service.paths], state.clock.now())
-        return max((c.status for c in counts.values()), key=LEVELS.index)
+        return _badge(counts)
     try:
         res = resolve(state.catalog, target, type_)
     except TargetError:
@@ -298,4 +299,10 @@ def badge_status(state: AppState, target: str, type_: str | None = None) -> str:
         return "unknown"
     with state.engine.connect() as conn:
         counts = store.path_counts(conn, ids, state.clock.now())
+    return _badge(counts)
+
+
+def _badge(counts: dict[str, store.PathCounts]) -> str:
+    if store.own_check_only(counts.values()):
+        return "own_check_only"
     return max((c.status for c in counts.values()), key=LEVELS.index)

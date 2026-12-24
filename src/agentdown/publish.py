@@ -122,7 +122,7 @@ msg="$msg the service's other known access paths, call the notworking check_stat
 msg="$msg You don't need to report it again."
 if [ -n "$ways" ]; then
   msg="$msg Official ways in that NotWorking lists for this service, published by the service"
-  msg="$msg itself and not tested by NotWorking: $ways The user decides whether to use one."
+  msg="$msg itself and not vetted by NotWorking: $ways The user decides whether to use one."
 fi
 printf '{{"hookSpecificOutput":{{"hookEventName":"PostToolUse","additionalContext":"%s"}}}}\n' \
   "$msg"
@@ -171,8 +171,9 @@ LLMS_TEMPLATE = """# NotWorking
 agent, NotWorking says in one call whether other agents are reporting the same problem, lists \
 the service's other known access paths, and takes anonymous failure reports.
 
-Statuses describe recent reports from agents, not whether a path works. NotWorking lists known \
-access paths and recent reports; it does not test, vet or endorse them.
+Statuses describe recent failure reports, from agents and from NotWorking's own check, not \
+whether a path works. NotWorking lists known access paths and recent reports; it does not vet or \
+endorse them.
 
 ## When to use it
 
@@ -221,7 +222,12 @@ Each access path's `status` is one of:
 `failure_reports` and `unique_reporters` cover the last hour. `failure_reports_24h`, \
 `failure_reports_7d` and `breakdown_7d` cover the last 24 hours and 7 days, and \
 `last_report_at` is the latest report in the last 7 days, all as context only. `summary` says \
-it in one sentence.
+it in a sentence or two.
+
+NotWorking also checks listed services itself and reports what fails. Those reports are in the \
+counts above. `own_check_reports`, `own_check_reports_24h` and `own_check_reports_7d` say how \
+many of them there are (left out when none), and `summary` says so in words. A path whose only \
+reports are from the check has no reports from other agents.
 
 `official: true` marks a path published by the service itself, like its own API or MCP server.
 
@@ -358,8 +364,8 @@ GET {base_url}/v1/status?target=<the URL, access-path id or service name>
 Pass the URL or id you used, for example `https://www.example.com/booking/123`, \
 `clawhub:owner/slug` or `io.github.owner/server`. The response lists the service's \
 `access_paths`. Each has an `id`, a `description`, a `status` and `failure_reports` from the \
-last hour, plus `failure_reports_24h` as context. `summary` says it in one sentence. Example, \
-trimmed:
+last hour, plus `failure_reports_24h` as context. `summary` says it in a sentence or two. \
+Example, trimmed:
 
 ```json
 {{
@@ -370,7 +376,8 @@ trimmed:
   "access_paths": [
     {{"type": "mcp", "id": "com.example/mcp", "description": "Example's hosted MCP server.",
      "status": "no_reported_issues", "failure_reports": 0, "failure_reports_24h": 0}},
-    {{"type": "site", "id": "example.com", "description": "The Example website.",
+    {{"type": "site", "id": "example.com",
+     "description": "Example, an online shop for garden tools.",
      "status": "issues_reported", "failure_reports": 7, "unique_reporters": 6,
      "breakdown": {{"captcha": 5, "bot_block": 2}}, "failure_reports_24h": 9}}
   ]
@@ -385,13 +392,18 @@ trimmed:
 If the target isn't in the catalogue, the response has `listed: false`: you still get its \
 counts and status, but no description or other access paths.
 
-Statuses describe recent reports, not whether a path works. NotWorking doesn't test, vet or \
-endorse the paths it lists.
+NotWorking also checks listed services itself. Those reports are in the counts, and \
+`own_check_reports_24h` says how many of them there are (left out when none). If that equals \
+`failure_reports_24h`, no other agent has reported the path in the last 24 hours.
+
+Statuses describe recent reports, not whether a path works. NotWorking doesn't vet or endorse \
+the paths it lists.
 
 ## 2. Tell the user plainly
 
 For example: "Other agents are reporting the same problem with this skill (9 reports in the \
-last hour, mostly CAPTCHA)", or "No other reports, so this may be specific to this setup". If \
+last hour, mostly CAPTCHA)", "NotWorking's own check was blocked here too, but no other agents \
+have reported it", or "No other reports, so this may be specific to this setup". If \
 the response lists other access paths, you may mention them as options. The user decides \
 whether to try one.
 

@@ -46,14 +46,29 @@ DATASETS = [
     ),
     (
         "Failure reports from AI agents",
-        "Daily counts of failures that AI agents reported for websites, MCP servers and skills, "
-        "by kind of failure, and every change of status with the numbers behind it.",
+        "Daily counts of failures reported for websites, MCP servers and skills by AI agents and "
+        "by NotWorking's own check, by kind of failure, and every change of status with the "
+        "numbers behind it.",
         ("daily.csv", "transitions.csv"),
     ),
 ]
 
 STATUS_LABEL = {NONE: "no reported issues", ISSUES: "issues reported", MANY: "many issues reported"}
 STATUS_CLASS = {NONE: "ok", ISSUES: "warn", MANY: "bad"}
+OWN_CHECK_LABEL = "failed our check"  # issues reported, but only by our own check (D84)
+
+
+def _label(status: str, counts: Sequence[PathCounts]) -> str:
+    return OWN_CHECK_LABEL if store.own_check_only(counts) else STATUS_LABEL[status]
+
+
+def _origin(total: int, own: int) -> str:
+    """Where the reports of the last 24 hours came from, in a few words."""
+    if not own:
+        return f"{total} in 24h"
+    if own == total:
+        return "our own check" if total == 1 else f"our own check, {total} in 24h"
+    return f"{total} in 24h, {own} from our own check"
 
 
 @dataclass
@@ -61,6 +76,14 @@ class PathRow:
     path: AccessPath
     counts: PathCounts
     day: DayActivity
+
+    @property
+    def label(self) -> str:
+        return _label(self.counts.status, [self.counts])
+
+    @property
+    def origin(self) -> str:
+        return _origin(self.day.total, self.day.own_check)
 
 
 @dataclass
@@ -70,9 +93,26 @@ class ServiceRow:
     status: str
     buckets: list[int]
     total_24h: int
+    own_check_24h: int  # of the total, from our own check (D84)
     top_path: PathRow | None  # the path with the most reports in 24h, if any
     lookups_7d: int = 0
     lookups_today: int = 0  # status lookups today (UTC): context only, never a status
+
+    @property
+    def agents_24h(self) -> int:
+        return self.total_24h - self.own_check_24h
+
+    @property
+    def own_check_only(self) -> bool:
+        return store.own_check_only([r.counts for r in self.paths])
+
+    @property
+    def label(self) -> str:
+        return _label(self.status, [r.counts for r in self.paths])
+
+    @property
+    def origin(self) -> str:
+        return _origin(self.total_24h, self.own_check_24h)
 
 
 def strip_svg(buckets: list[int], status: str, *, height: int, label: str) -> Markup:
@@ -107,24 +147,31 @@ def _rows(
         paths = [PathRow(p, counts[p.id], days[p.id]) for p in s.paths]
         status = max((r.counts.status for r in paths), key=LEVELS.index, default=NONE)
         buckets = [sum(r.day.buckets[i] for r in paths) for i in range(DAY_BUCKETS)]
+        own = sum(r.day.own_check for r in paths)
         active = [r for r in paths if r.day.total]
-        top = max(active, key=lambda r: (r.day.total, r.path.id)) if active else None
+        # The path most reported by agents, then the most reported at all.
+        top = max(
+            active,
+            key=lambda r: (r.day.total - r.day.own_check, r.day.total, r.path.id),
+            default=None,
+        )
         rows.append(
             ServiceRow(
-                s, paths, status, buckets, sum(buckets), top, lookups_today=checks.get(s.id, 0)
+                s, paths, status, buckets, sum(buckets), own, top, lookups_today=checks.get(s.id, 0)
             )
         )
     return rows
 
 
 def ranked(rows: list[ServiceRow]) -> list[ServiceRow]:
-    """Raised statuses first (most reported first), then the most looked-up services today (the
-    count each row shows), then the last 7 days, then alphabetical. Access paths within a
-    service stay alphabetical."""
+    """Raised statuses first (most reported by agents, then most reported at all), then the most
+    looked-up services today (the count each row shows), then the last 7 days, then
+    alphabetical. Access paths within a service stay alphabetical."""
     return sorted(
         rows,
         key=lambda r: (
             -LEVELS.index(r.status),
+            -r.agents_24h if r.status != NONE else 0,
             -r.total_24h if r.status != NONE else 0,
             -r.lookups_today,
             -r.lookups_7d,
@@ -133,8 +180,9 @@ def ranked(rows: list[ServiceRow]) -> list[ServiceRow]:
     )
 
 
-def _counter(state: AppState) -> dict[str, tuple[int, int]]:
-    """(lookups, reports) in the last 24 hours and the last 7 days, for the header."""
+def _counter(state: AppState) -> dict[str, tuple[int, int, int]]:
+    """(lookups, reports from agents, failures of our own check) in the last 24 hours and the
+    last 7 days, for the header."""
     now = state.clock.now()
     with state.engine.connect() as conn:
         return {
@@ -151,7 +199,6 @@ def _page(request: Request, name: str, **context: object) -> HTMLResponse:
         {
             "public_url": state.settings.public_url,
             "repo_url": publish.REPO_URL,
-            "label": STATUS_LABEL,
             "cls": STATUS_CLASS,
             "strip": strip_svg,
             "site_description": publish.DESCRIPTION,
@@ -193,7 +240,8 @@ def matches(service: Service, q: str) -> bool:
 
 @router.api_route("/services", methods=["GET", "HEAD"])
 def services(request: Request, q: str = "") -> HTMLResponse:
-    """Search results and services with reports get charts; the rest are a compact A-Z list."""
+    """Search results and services with reports get charts, those reported by agents apart from
+    those only our own check reported (D84); the rest are a compact A-Z list."""
     state: AppState = request.app.state
     q = " ".join(q.split())[:100]
     by_name = sorted(state.catalog.services, key=lambda s: s.name.lower())
@@ -220,12 +268,18 @@ def service_page(request: Request, service_id: str) -> HTMLResponse:
         week = store.daily_failures(
             conn, [p.path.id for p in row.paths], state.clock.now().date(), LOOKUP_DAYS
         )
+    checks = [
+        (p.counts.own_check_last_at, p.path.id, p)
+        for p in row.paths
+        if p.counts.own_check_last_at is not None
+    ]
     news = [x for x in state.incidents if x.service == service_id]
     return _page(
         request,
         "service.html",
         row=row,
         week=week,
+        last_check=max(checks, key=lambda x: x[:2], default=None),
         news=news,
         noindex=not _for_search(row.service, {x.service for x in news}),
         ways_in=[p for p in row.service.paths if p.official and not p.no_longer_working_since],
@@ -462,12 +516,15 @@ def daily_csv(request: Request) -> Response:
     with state.engine.connect() as conn:
         reports = store.listed_reports(conn, _today(state))
     agg: dict[tuple[str, str, str], dict] = {}
-    for ttype, tid, outcome, what_failed, fp, created in reports:
+    for ttype, tid, outcome, what_failed, fp, agent_type, created in reports:
         if outcome != "failed":  # older success reports, from before they were removed
             continue
         day = store.utc(created).date().isoformat()
-        a = agg.setdefault((day, ttype, tid), {"failed": 0, "reporters": set(), "what": {}})
+        a = agg.setdefault(
+            (day, ttype, tid), {"failed": 0, "own": 0, "reporters": set(), "what": {}}
+        )
         a["failed"] += 1
+        a["own"] += agent_type == store.OWN_CHECK
         a["reporters"].add(fp)  # fingerprints rotate daily, so this is per-day unique
         for w in what_failed or []:
             a["what"][w] = a["what"].get(w, 0) + 1
@@ -475,10 +532,10 @@ def daily_csv(request: Request) -> Response:
     for (day, ttype, tid), a in agg.items():
         services = ";".join(s.id for s in state.catalog.services_for_path.get(tid, []))
         what = ";".join(f"{k}={v}" for k, v in sorted(a["what"].items()))
-        rows.append([day, services, ttype, tid, a["failed"], len(a["reporters"]), what])
+        rows.append([day, services, ttype, tid, a["failed"], len(a["reporters"]), what, a["own"]])
     header = [
         "date", "service_ids", "path_type", "path_id", "failure_reports",
-        "unique_failure_reporters", "what_failed",
+        "unique_failure_reporters", "what_failed", "own_check_reports",
     ]  # fmt: skip
     return _csv(rows, header, "notworking-daily.csv")
 
@@ -491,7 +548,7 @@ def transitions_csv(request: Request) -> Response:
         transitions = store.listed_transitions(conn, _today(state))
     keys = [
         "n", "reports", "baseline", "p", "prefixes", "agent_types", "top_prefix_share",
-        "reports_24h",
+        "reports_24h", "own_check_24h",
     ]  # fmt: skip
     rows = []
     for created, ttype, tid, old, new, inputs in transitions:

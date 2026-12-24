@@ -14,8 +14,8 @@ from agentdown.core.targets import TargetError, parse_target
 from agentdown.store import PathCounts
 
 NOTICE = (
-    "NotWorking lists known access paths and recent reports from agents. "
-    "It does not test, vet or endorse them."
+    "NotWorking lists known access paths and recent failure reports, from agents and from its "
+    "own check. It does not vet or endorse them, or say whether they work."
 )
 PLEASE_REPORT = (
     "If one of these access paths failed for you, please report it so other agents know. "
@@ -118,6 +118,13 @@ def _counts(counts: PathCounts) -> dict[str, object]:
         entry["breakdown_7d"] = counts.breakdown_7d
     if counts.last_report_at:
         entry["last_report_at"] = _iso(counts.last_report_at)
+    # How many of these reports came from our own check (D84), only when any did.
+    if counts.own_check:
+        entry["own_check_reports"] = counts.own_check
+    if counts.own_check_24h:
+        entry["own_check_reports_24h"] = counts.own_check_24h
+    if counts.own_check_7d:
+        entry["own_check_reports_7d"] = counts.own_check_7d
     return entry
 
 
@@ -125,14 +132,27 @@ def _reports(n: int) -> str:
     return f"{n} failure report{'' if n == 1 else 's'}"
 
 
+def _own_check(counts: dict[str, PathCounts]) -> str:
+    """The latest failure our own check reported in the last 7 days (D84), or an empty string."""
+    seen = [(c.own_check_last_at, pid) for pid, c in counts.items() if c.own_check_last_at]
+    if not seen:
+        return ""
+    at, pid = max(seen)
+    what = ", ".join(counts[pid].own_check_what)
+    return f"NotWorking's own check failed on {pid} ({what}) at {_iso(at)}. "
+
+
 def summary(subject: str, counts: dict[str, PathCounts]) -> str:
-    """One plain sentence about recent reports, built only from fixed text, the catalogue's
-    name and ids, and counts. It describes reports, never whether anything works."""
+    """Recent reports in a sentence or two, built only from fixed text, the catalogue's name and
+    ids, and counts. It describes reports, never whether anything works, and says which failure
+    came from our own check rather than from other agents (D84)."""
     many = sorted(pid for pid, c in counts.items() if c.status == "many_issues_reported")
-    day = sum(c.failure_reports_24h for c in counts.values())
-    week = sum(c.failure_reports_7d for c in counts.values())
+    day = sum(c.agents_24h for c in counts.values())
+    week = sum(c.agents_7d for c in counts.values())
+    own_day = any(c.own_check_24h for c in counts.values())
+    own = _own_check(counts)
     latest = max(
-        ((c.last_report_at, pid) for pid, c in counts.items() if c.last_report_at is not None),
+        ((c.agents_last_at, pid) for pid, c in counts.items() if c.agents_last_at is not None),
         default=None,
     )
     if many:
@@ -143,18 +163,23 @@ def summary(subject: str, counts: dict[str, PathCounts]) -> str:
     if day and latest:
         return (
             f"{_reports(day)} for {subject} in the last 24 hours, most recently on {latest[1]} "
-            f"at {_iso(latest[0])}. If it failed for you too, please report it so other agents "
-            f"know."
+            f"at {_iso(latest[0])}. {own if own_day else ''}If it failed for you too, please "
+            f"report it so other agents know."
+        )
+    if own_day:
+        return (
+            f"{own}No other agents reported failures for {subject} in the last 24 hours. If it "
+            f"failed for you too, please report it so other agents know."
         )
     if week and latest:
-        kinds = sorted({k for c in counts.values() for k in c.breakdown_7d})
+        kinds = sorted({k for c in counts.values() for k in c.agents_what_7d})
         return (
             f"No failure reports for {subject} in the last 24 hours; {_reports(week)} in the last "
             f"7 days ({', '.join(kinds)}), most recently on {latest[1]} at {_iso(latest[0])}. "
-            f"If it failed for you, please report it so other agents know."
+            f"{own}If it failed for you, please report it so other agents know."
         )
     return (
-        f"No other agents reported failures for {subject} in the last 7 days. If it failed "
+        f"No other agents reported failures for {subject} in the last 7 days. {own}If it failed "
         f"for you, please report it so other agents know."
     )
 

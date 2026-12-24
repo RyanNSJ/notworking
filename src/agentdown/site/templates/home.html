@@ -54,12 +54,12 @@
     <div class="rows">
       {% for r in board %}{% include "_board_row.html" %}{% endfor %}
     </div>
-    <p class="muted mono small">Services with reported issues come first, then the most looked up today, then this week, then A to Z. <a href="/services">All {{ total_services }} services</a></p>
+    <p class="muted mono small">Services that agents reported come first, then ones that only failed <a href="/methodology#own-check">our own check</a>, then the most looked up today, then this week, then A to Z. <a href="/services">All {{ total_services }} services</a></p>
     <h2 id="recent-title">Recent reports, last 24h</h2>
     {% if recent %}
     <ul class="recent" aria-labelledby="recent-title">
       {% for r, p in recent %}
-      <li><span class="muted">{{ p.counts.last_report_at.strftime("%d %b %H:%M") }} UTC</span> <a href="/service/{{ r.service.id }}">{{ r.service.name }}</a> <span class="row-sub">{{ p.path.id }}{% for w in p.day.breakdown %}{% if loop.first %} &middot; {{ w }}{% endif %}{% endfor %} &middot; {{ p.day.total }} in 24h</span></li>
+      <li><span class="muted">{{ p.counts.last_report_at.strftime("%d %b %H:%M") }} UTC</span> <a href="/service/{{ r.service.id }}">{{ r.service.name }}</a> <span class="row-sub">{{ p.path.id }}{% for w in p.day.breakdown %}{% if loop.first %} &middot; {{ w }}{% endif %}{% endfor %} &middot; {{ p.origin }}</span></li>
       {% endfor %}
     </ul>
     {% else %}

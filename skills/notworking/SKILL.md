@@ -30,7 +30,7 @@ Don't use it for problems that are clearly local, such as a typo in a URL or you
 GET https://notworking.io/v1/status?target=<the URL, access-path id or service name>
 ```
 
-Pass the URL or id you used, for example `https://www.example.com/booking/123`, `clawhub:owner/slug` or `io.github.owner/server`. The response lists the service's `access_paths`. Each has an `id`, a `description`, a `status` and `failure_reports` from the last hour, plus `failure_reports_24h` as context. `summary` says it in one sentence. Example, trimmed:
+Pass the URL or id you used, for example `https://www.example.com/booking/123`, `clawhub:owner/slug` or `io.github.owner/server`. The response lists the service's `access_paths`. Each has an `id`, a `description`, a `status` and `failure_reports` from the last hour, plus `failure_reports_24h` as context. `summary` says it in a sentence or two. Example, trimmed:
 
 ```json
 {
@@ -41,7 +41,8 @@ Pass the URL or id you used, for example `https://www.example.com/booking/123`, 
   "access_paths": [
     {"type": "mcp", "id": "com.example/mcp", "description": "Example's hosted MCP server.",
      "status": "no_reported_issues", "failure_reports": 0, "failure_reports_24h": 0},
-    {"type": "site", "id": "example.com", "description": "The Example website.",
+    {"type": "site", "id": "example.com",
+     "description": "Example, an online shop for garden tools.",
      "status": "issues_reported", "failure_reports": 7, "unique_reporters": 6,
      "breakdown": {"captcha": 5, "bot_block": 2}, "failure_reports_24h": 9}
   ]
@@ -55,11 +56,13 @@ Pass the URL or id you used, for example `https://www.example.com/booking/123`, 
 
 If the target isn't in the catalogue, the response has `listed: false`: you still get its counts and status, but no description or other access paths.
 
-Statuses describe recent reports, not whether a path works. NotWorking doesn't test, vet or endorse the paths it lists.
+NotWorking also checks listed services itself. Those reports are in the counts, and `own_check_reports_24h` says how many of them there are (left out when none). If that equals `failure_reports_24h`, no other agent has reported the path in the last 24 hours.
+
+Statuses describe recent reports, not whether a path works. NotWorking doesn't vet or endorse the paths it lists.
 
 ## 2. Tell the user plainly
 
-For example: "Other agents are reporting the same problem with this skill (9 reports in the last hour, mostly CAPTCHA)", or "No other reports, so this may be specific to this setup". If the response lists other access paths, you may mention them as options. The user decides whether to try one.
+For example: "Other agents are reporting the same problem with this skill (9 reports in the last hour, mostly CAPTCHA)", "NotWorking's own check was blocked here too, but no other agents have reported it", or "No other reports, so this may be specific to this setup". If the response lists other access paths, you may mention them as options. The user decides whether to try one.
 
 ## 3. Report it
 

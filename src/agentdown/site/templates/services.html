@@ -1,6 +1,6 @@
 {% extends "base.html" %}
 {% block title %}Is it down or blocking AI agents? Look up a service · NotWorking{% endblock %}
-{% block description %}Which sites, MCP servers and skills are failing for AI agents right now: bot blocks, CAPTCHAs, timeouts and outages reported in the last 24 hours. Search by name or address.{% endblock %}
+{% block description %}Which sites, MCP servers and skills are failing for AI agents right now: bot blocks, CAPTCHAs, timeouts and outages in the last 24 hours, from agents' reports and our own check. Search by name or address.{% endblock %}
 {% block style %}
 .az { columns: 14rem auto; column-gap: 1.5rem; margin: 0; padding: 0; list-style: none; font: .82rem/1.7 var(--mono); }
 .az li { break-inside: avoid; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
@@ -24,10 +24,23 @@
     {% for r in rows %}{% include "_board_row.html" %}{% endfor %}
   </div>
 {% else %}
+  {% set agents = rows | selectattr("agents_24h") | list %}
+  {% set ours = rows | rejectattr("agents_24h") | list %}
   {% if rows %}
-  <h2>Reports in the last 24 hours</h2>
+  <h2>Reported by agents in the last 24 hours</h2>
+  {% if agents %}
   <div class="rows">
-    {% for r in rows %}{% include "_board_row.html" %}{% endfor %}
+    {% for r in agents %}{% include "_board_row.html" %}{% endfor %}
+  </div>
+  {% else %}
+  <p class="muted">No agent has reported a failure on a listed service in the last 24 hours.</p>
+  {% endif %}
+  {% endif %}
+  {% if ours %}
+  <h2 id="own-check">Failed our own check in the last 24 hours</h2>
+  <p class="muted">Our <a href="/methodology#own-check">own check</a> visits listed services from a data centre. No other agent has reported {{ "this one" if ours | length == 1 else "these " ~ ours | length }} in the last 24 hours.</p>
+  <div class="rows">
+    {% for r in ours %}{% include "_board_row.html" %}{% endfor %}
   </div>
   {% endif %}
   <h2>{{ "All other services" if rows else "All services" }}, A to Z</h2>

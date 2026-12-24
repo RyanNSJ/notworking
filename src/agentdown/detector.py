@@ -14,7 +14,7 @@ from collections import Counter, defaultdict
 from sqlalchemy.engine import Connection
 
 from agentdown import store
-from agentdown.store import CONTEXT_WINDOW, WINDOW, CurrentStatus, FailureRow
+from agentdown.store import CONTEXT_WINDOW, OWN_CHECK, WINDOW, CurrentStatus, FailureRow
 
 NONE, ISSUES, MANY = "no_reported_issues", "issues_reported", "many_issues_reported"
 LEVELS = [NONE, ISSUES, MANY]
@@ -119,8 +119,9 @@ def run(conn: Connection, now: dt.datetime) -> int:
     for tpk in sorted(active):
         target_rows = by_target.get(tpk, [])
         window = [r for r in target_rows if r.created_at > window_start]
-        reports_24h = sum(1 for r in target_rows if r.created_at > day_start)
-        computed, inputs = classify(window, baseline(target_rows, window_start), reports_24h)
+        day = [r for r in target_rows if r.created_at > day_start]
+        computed, inputs = classify(window, baseline(target_rows, window_start), len(day))
+        inputs["own_check_24h"] = sum(r.agent_type == OWN_CHECK for r in day)  # a label (D84)
         before = currents.get(tpk)
         after = step(before, computed, now)
         store.save_status(conn, tpk, after, inputs, now)
