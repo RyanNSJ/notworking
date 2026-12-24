@@ -119,6 +119,21 @@ def test_subdomain_route_ids_are_valid() -> None:
     assert paths["login.s.com"].url == "https://login.s.com/in"
 
 
+def test_a_site_without_a_description_says_what_it_covers() -> None:
+    [service] = parse_catalog(_one("      - {id: s.com}")).services
+    assert service.paths[0].description == (
+        "Any page on s.com or its subdomains, apart from any listed separately."
+    )
+    with pytest.raises(CatalogError, match="needs a description"):
+        parse_catalog(_one("      - {id: s.com/api, type: route}"))
+
+
+def test_no_site_is_described_only_by_its_name() -> None:
+    catalog = load_catalog(Path(__file__).parent.parent / "catalog" / "services.yaml")
+    vague = {f"The {s.name} website." for s in catalog.services}
+    assert [p.id for s in catalog.services for p in s.paths if p.description in vague] == []
+
+
 def test_official_paths_are_marked_or_on_the_services_own_domain() -> None:
     text = _one(
         "      - {id: com.s/mcp, type: mcp, description: d}\n"

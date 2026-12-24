@@ -24,6 +24,8 @@ from agentdown.core.targets import (
 
 MAX_DESCRIPTION = 200
 MAX_NAME = 100
+# For a site with no description of its own (D83): what the path covers, not what the service does.
+SITE_DESCRIPTION = "Any page on {id} or its subdomains, apart from any listed separately."
 _SERVICE_ID = re.compile(r"^[a-z0-9][a-z0-9.-]*$")
 PATH_TYPES = ("site", "route", "mcp", "skill")
 
@@ -171,7 +173,10 @@ def _path(where: str, raw: object) -> AccessPath:
     official = raw.get("official")
     if official is not None and not isinstance(official, bool):
         raise _fail(where, "official must be true or false")
-    description = _description(where, raw.get("description"))
+    if canon_type == "site" and "description" not in raw:
+        description = SITE_DESCRIPTION.format(id=pid)
+    else:
+        description = _description(where, raw.get("description"))
     return AccessPath(canon_type, pid, description, url, since, official)
 
 

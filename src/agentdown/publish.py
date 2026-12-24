@@ -202,7 +202,7 @@ or a service name. Example response, trimmed:
      "status": "no_reported_issues", "failure_reports": 0, "unique_reporters": 0,
      "failure_reports_24h": 0},
     {"type": "site", "id": "example.com", "url": "https://www.example.com/",
-     "description": "The Example website.", "status": "issues_reported",
+     "description": "Example, an online shop for garden tools.", "status": "issues_reported",
      "failure_reports": 7, "unique_reporters": 6, "breakdown": {"captcha": 5, "bot_block": 2},
      "failure_reports_24h": 9, "failure_reports_7d": 9,
      "breakdown_7d": {"captcha": 6, "bot_block": 3}, "last_report_at": "2026-10-09T08:40:00Z"}
