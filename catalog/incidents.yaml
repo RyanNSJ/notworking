@@ -11,6 +11,7 @@
 #     limits (allows some uses or methods, or is working on a block) | warns (warns customers, or
 #     holds them responsible) | calls (refuses or limits AI assistants' phone calls) | allows |
 #     other (not a position on agents: left off the page)
+#   starts: only for new terms not in force yet: the day they start, like 2027-01-25
 #   firm: only when it isn't a bank: broker | card | payments | software (runs banks' apps)
 # A bank with several entries is listed under its strongest ongoing one, so mark an entry reversed
 # when the bank drops that position.
@@ -42,6 +43,7 @@ incidents:
     who: user_agents
     sector: finance
     stance: bars_logins
+    starts: 2027-02-24
     status: ongoing
     sources:
       - https://valenciaplaza.com/valenciaplaza/empresas1/bbva-se-blinda-con-una-clausula-en-sus-contratos-frente-al-mal-uso-de-agentes-de-ia-por-sus-clientes
@@ -95,6 +97,7 @@ incidents:
     who: user_agents
     sector: finance
     stance: bars
+    starts: 2027-01-25
     status: ongoing
     sources:
       - https://www.aol.com/articles/banks-changing-terms-ban-ai-191634000.html
@@ -266,16 +269,18 @@ incidents:
     stance: warns
     status: ongoing
     sources:
+      - https://thepaypers.com/payments/news/ocbc-blocks-third-party-ai-agents-including-metas-muse
       - https://sea.peoplemattersglobal.com/news/ai-and-emerging-tech/ocbc-dbs-and-uob-tighten-banking-security-as-ai-agents-act-independently-53771
   - date: 2026-12-06
     service: ocbc.com
-    title: "OCBC added safeguards to detect and stop AI agents, including Meta's Muse, in its internet and mobile banking"
+    title: "OCBC said it has safeguards that detect AI agents and stop them in its internet and mobile banking"
     how: bot_wall
     who: user_agents
     sector: finance
     stance: blocks
     status: ongoing
     sources:
+      - https://www.tech360.tv/ocbc-blocks-ai-agents-from-banking-on-customers-behalf
       - https://thepaypers.com/payments/news/ocbc-blocks-third-party-ai-agents-including-metas-muse
       - https://fintechnews.sg/143286/ai/ocbc-ai-agent-banking-restrictions/
   - date: 2026-12-05
@@ -347,6 +352,7 @@ incidents:
     who: user_agents
     sector: finance
     stance: bars
+    starts: 2027-01-14
     status: ongoing
     sources:
       - https://www.truist.com/digital-banking/service-agreement-updates
@@ -514,11 +520,11 @@ incidents:
       - https://www.valueaddedresource.net/depop-us-terms-january-2027/
   - date: 2026-11-18
     service: pnc.com
-    title: "PNC's new terms bar giving AI agents logins and bar agents from making payments unless PNC permits, from 19 Dec"
+    title: "PNC's new terms allow AI agents only by methods it permits, bar sharing logins and bar payments unless PNC allows them"
     how: terms
     who: user_agents
     sector: finance
-    stance: bars
+    stance: limits
     status: ongoing
     sources:
       - https://www.foxnews.com/tech/banks-warn-ai-agents-could-leave-you-paying-mistakes.amp
@@ -530,6 +536,7 @@ incidents:
     who: user_agents
     sector: finance
     stance: warns
+    starts: 2027-01-23
     status: ongoing
     sources:
       - https://www.capitalone.com/bank/disclosures/checking-accounts/online-checking-account/

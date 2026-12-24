@@ -194,6 +194,10 @@ FINANCE = GOOD.replace("tech", "finance")
         (GOOD + ", sources: [https://a.com], stance: bars", "finance entries only"),
         (FINANCE + ", sources: [https://a.com]", "finance needs a stance"),
         (FINANCE + ", sources: [https://a.com], stance: bars, firm: x", "firm must be"),
+        (
+            FINANCE + ", sources: [https://a.com], stance: bars, starts: 2025-01-01",
+            "starts must be",
+        ),
     ],
 )
 def test_invalid_incidents_are_rejected(entry: str, message: str) -> None:

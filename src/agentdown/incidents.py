@@ -52,7 +52,8 @@ FIRMS = {  # a finance service that isn't a bank
     "software": "runs banks' apps",
 }
 FIELDS = {
-    "date", "service", "title", "how", "who", "sector", "stance", "firm", "status", "sources",
+    "date", "service", "title", "how", "who", "sector", "stance", "starts", "firm", "status",
+    "sources",
 }  # fmt: skip
 
 
@@ -69,6 +70,7 @@ class Incident:
     sources: tuple[str, ...]
     stance: str = ""  # finance only: one of STANCES, or "other"
     firm: str = ""  # finance only: one of FIRMS, empty for a bank
+    starts: dt.date | None = None  # finance only: when new terms start, if after the report
 
 
 def _fail(where: str, msg: str) -> CatalogError:
@@ -93,14 +95,16 @@ def _incident(i: int, raw: object) -> Incident:
     for key, allowed in (("how", HOW), ("who", WHO), ("sector", SECTORS), ("status", STATUSES)):
         if raw.get(key) not in allowed:
             raise _fail(where, f"{key} must be one of {', '.join(allowed)}")
-    stance, firm = raw.get("stance"), raw.get("firm")
+    stance, firm, starts = raw.get("stance"), raw.get("firm"), raw.get("starts")
     if raw["sector"] != "finance":
-        if stance is not None or firm is not None:
-            raise _fail(where, "stance and firm are for finance entries only")
+        if any(v is not None for v in (stance, firm, starts)):
+            raise _fail(where, "stance, starts and firm are for finance entries only")
     elif stance not in (*STANCES, "other"):
         raise _fail(where, f"finance needs a stance, one of {', '.join(STANCES)} or other")
     elif firm is not None and firm not in FIRMS:
         raise _fail(where, f"firm must be one of {', '.join(FIRMS)}, or left out for a bank")
+    elif starts is not None and (not isinstance(starts, dt.date) or starts <= date):
+        raise _fail(where, "starts must be a date after the entry's own")
     sources = raw.get("sources")
     if (
         not isinstance(sources, list)
@@ -120,6 +124,7 @@ def _incident(i: int, raw: object) -> Incident:
         tuple(sources),
         stance or "",
         firm or "",
+        starts,
     )
 
 

@@ -20,7 +20,7 @@
 {% endmacro %}
 {% macro bank(b) %}
     <li id="{{ b.service.id }}">
-      <h3><a href="/service/{{ b.service.id }}">{{ b.service.name }}</a> <span class="tag">{{ tags[b.stance] }}</span>{% if b.firm %} <span class="tag">{{ b.firm }}</span>{% endif %}</h3>
+      <h3><a href="/service/{{ b.service.id }}">{{ b.service.name }}</a> <span class="tag">{{ b.tag }}{% if b.group == "pending" %} from {{ day(b.entries[0].starts) }}{% endif %}</span>{% if b.firm %} <span class="tag">{{ b.firm }}</span>{% endif %}</h3>
 {{ entry(b.entries[0]) }}
       {% if b.entries | length > 1 %}
       <ul class="older">
@@ -36,7 +36,7 @@
 <div class="stack">
   <h1>Which banks block AI agents?</h1>
   {% if answer %}<p>{{ answer }}</p>{% endif %}
-  <p class="muted">AI agents here are outside assistants that log in to your account or act for you, not a bank's own assistant. Each entry says only what its sources report{% if updated %}, up to {{ day(updated) }}{% endif %}. Some terms start later, on the date shown. We haven't tested any of this, so check with your bank.</p>
+  <p class="muted">AI agents here are outside assistants that log in to your account or act for you, not a bank's own assistant. Each entry says only what its sources report{% if updated %}, up to {{ day(updated) }}{% endif %}. We haven't tested any of this, so check with your bank.</p>
 </div>
 {% if banks %}
 <section class="stack" aria-labelledby="find-title">

@@ -504,6 +504,23 @@ def test_banks_page_groups_each_bank_by_its_position(client: TestClient, app: Fa
     assert client.get("/banks-blocking-ai-agents").status_code == 200
 
 
+def test_banks_page_keeps_terms_that_start_later_apart(
+    client: TestClient, app: FastAPI, clock: FixedClock
+) -> None:
+    app.state.incidents = parse_incidents("""
+incidents:
+  - {date: 2026-10-01, service: xyz.com, title: New terms bar agents, how: terms, who: user_agents,
+     sector: finance, stance: bars, starts: 2026-10-10, status: ongoing, sources: [https://a.com]}
+""")
+    html = client.get("/banks-blocking-ai-agents").text
+    assert "New terms not in force yet (1)" in html and "allow AI agents (1)" not in html
+    assert "1 has new terms on agents that aren&#39;t in force yet." in html
+    assert "allow from 10 Oct 2026</span>" in html
+    clock.advance(dt.timedelta(days=2))  # 10 October: in force
+    html = client.get("/banks-blocking-ai-agents").text
+    assert "allow AI agents (1)" in html and "not in force yet" not in html
+
+
 def test_tracker_feed_csv_and_sitemap(client: TestClient) -> None:
     feed = client.get("/tracker.xml")
     assert feed.headers["content-type"].startswith("application/atom+xml")

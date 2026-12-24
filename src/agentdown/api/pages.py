@@ -389,27 +389,33 @@ def tracker(request: Request, how: str = "", who: str = "", sector: str = "") ->
 @dataclass
 class BankRow:
     service: Service
-    stance: str  # a STANCES key, or "reversed"
-    entries: list[Incident]  # the one the stance rests on, then the rest, newest first
+    group: str  # a STANCES key, "pending" (new terms not in force yet) or "reversed"
+    entries: list[Incident]  # the one the group rests on, then the rest, newest first
     firm: str  # what it is when it isn't a bank, else empty
     ways_in: list[AccessPath]
+
+    @property
+    def tag(self) -> str:
+        return "reversed" if self.group == "reversed" else STANCES[self.entries[0].stance][1]
 
 
 def bank_rows(state: AppState) -> list[BankRow]:
     """Every finance service in the tracker with a stance (D85), by name. A service with several
-    entries takes its strongest ongoing one, or `reversed` when none is ongoing."""
+    entries takes its strongest ongoing one that's in force; `pending` when its terms all start
+    later, and `reversed` when no entry is ongoing."""
     by_service: dict[str, list[Incident]] = {}
     for x in state.incidents:  # newest first
         if x.stance in STANCES:
             by_service.setdefault(x.service, []).append(x)
-    order, rows = list(STANCES), []
+    today, order, rows = state.clock.now().date(), list(STANCES), []
     for sid, entries in by_service.items():
         ongoing = [x for x in entries if x.status == "ongoing"]
-        lead = min(ongoing, key=lambda x: order.index(x.stance), default=entries[0])
+        in_force = [x for x in ongoing if x.starts is None or x.starts <= today]
+        lead = min(in_force or ongoing, key=lambda x: order.index(x.stance), default=entries[0])
         rows.append(
             BankRow(
                 state.catalog.by_id[sid],
-                lead.stance if ongoing else "reversed",
+                lead.stance if in_force else "pending" if ongoing else "reversed",
                 [lead, *(x for x in entries if x is not lead)],
                 next((FIRMS[x.firm] for x in entries if x.firm), ""),
                 _ways_in(state.catalog.by_id[sid]),
@@ -427,9 +433,9 @@ def _names(rows: list[BankRow], most: int = 6) -> str:
 
 def bank_answer(banks: list[BankRow]) -> str:
     """The banks page's answer in a sentence or two, from the counts, saying how each is known."""
-    count = Counter(b.stance for b in banks)
+    count = Counter(b.group for b in banks)
     out = []
-    if rows := [b for b in banks if b.stance == "blocks"]:
+    if rows := [b for b in banks if b.group == "blocks"]:
         verb = "says it blocks" if len(rows) == 1 else "say they block"
         out.append(f"{_names(rows)} {verb} AI agents.")
     parts = [
@@ -446,6 +452,10 @@ def bank_answer(banks: list[BankRow]) -> str:
         out.append(
             f"Of the {len(banks)} banks in our tracker, {'another ' if out else ''}{listed}."
         )
+    if n := count["pending"]:
+        out.append(
+            f"{n} {'has' if n == 1 else 'have'} new terms on agents that aren't in force yet."
+        )
     return " ".join(out)
 
 
@@ -455,8 +465,11 @@ def banks(request: Request) -> HTMLResponse:
     state: AppState = request.app.state
     rows = bank_rows(state)
     only_banks = [r for r in rows if not r.firm]
-    heads = {k: head for k, (head, _) in STANCES.items()} | {"reversed": "Dropped their position"}
-    grouped = [(k, h, [r for r in only_banks if r.stance == k]) for k, h in heads.items()]
+    heads = {k: head for k, (head, _) in STANCES.items()} | {
+        "pending": "New terms not in force yet",
+        "reversed": "Dropped their position",
+    }
+    grouped = [(k, h, [r for r in only_banks if r.group == k]) for k, h in heads.items()]
     return _page(
         request,
         "banks.html",
@@ -464,7 +477,6 @@ def banks(request: Request) -> HTMLResponse:
         groups=[g for g in grouped if g[2]],
         firms=[r for r in rows if r.firm],
         answer=bank_answer(only_banks),
-        tags={k: tag for k, (_, tag) in STANCES.items()} | {"reversed": "reversed"},
         updated=max((x.date for r in rows for x in r.entries), default=None),
         hows=HOW,
         day=_day,
