@@ -134,6 +134,15 @@ services:
         description: The 42technologies.com website.
 
 
+  - id: 53.com
+    name: Fifth Third Bank
+    aliases: [fifth third]
+    paths:
+      - id: 53.com
+        url: https://www.53.com/
+        description: The Fifth Third Bank website.
+
+
   - id: 64xbio.com
     name: 64xbio.com
     paths:
@@ -216,6 +225,15 @@ services:
     paths:
       - id: abridge.com
         description: The abridge.com website.
+
+
+  - id: absa.co.za
+    name: Absa
+    aliases: [absa bank]
+    paths:
+      - id: absa.co.za
+        url: https://www.absa.co.za/
+        description: The Absa website.
 
 
   - id: absorblms.com
@@ -962,6 +980,18 @@ services:
         description: The alinea-invest.com website.
 
 
+  - id: alipay.com
+    name: Alipay
+    paths:
+      - id: alipay.com
+        url: https://www.alipay.com/
+        description: The Alipay website.
+      - id: aipay.alipay.com/wallet-guide
+        type: route
+        official: true
+        description: Alipay's Agent Pay, which lets an agent pay with a person's Alipay account, with the person confirming each payment. Needs an Alipay account and an identity check.
+
+
   - id: alixia.com
     name: alixia.com
     paths:
@@ -1102,6 +1132,15 @@ services:
     paths:
       - id: amenli.com
         description: The amenli.com website.
+
+
+  - id: americanexpress.com
+    name: American Express
+    aliases: [amex]
+    paths:
+      - id: americanexpress.com
+        url: https://www.americanexpress.com/
+        description: The American Express website.
 
 
   - id: amika.dev
@@ -2383,6 +2422,15 @@ services:
         description: The backpackbang.com website.
 
 
+  - id: baemin.com
+    name: Baemin
+    aliases: [baedal minjok]
+    paths:
+      - id: baemin.com
+        url: https://www.baemin.com/
+        description: The Baemin website.
+
+
   - id: bagisto.com
     name: Bagisto
     paths:
@@ -2446,6 +2494,24 @@ services:
     paths:
       - id: bankjoy.com
         description: The bankjoy.com website.
+
+
+  - id: bankofamerica.com
+    name: Bank of America
+    aliases: [bofa]
+    paths:
+      - id: bankofamerica.com
+        url: https://www.bankofamerica.com/
+        description: The Bank of America website.
+
+
+  - id: barclays.co.uk
+    name: Barclays
+    aliases: [barclays uk]
+    paths:
+      - id: barclays.co.uk
+        url: https://www.barclays.co.uk/
+        description: The Barclays website.
 
 
   - id: barracuda.com
@@ -2514,8 +2580,20 @@ services:
     name: BBC
     daily: true
     paths:
+      - id: bbc.co.uk
+        url: https://www.bbc.co.uk/
+        description: The BBC's website for the UK.
       - id: bbc.com
         description: The BBC website.
+
+
+  - id: bbva.es
+    name: BBVA
+    aliases: [bbva spain]
+    paths:
+      - id: bbva.es
+        url: https://www.bbva.es/
+        description: BBVA's website for Spain.
 
 
   - id: beacons.ai
@@ -3038,6 +3116,15 @@ services:
         description: The blueyonder.com website.
 
 
+  - id: bmo.com
+    name: BMO
+    aliases: [bank of montreal]
+    paths:
+      - id: bmo.com
+        url: https://www.bmo.com/
+        description: The BMO website.
+
+
   - id: boardintelligence.com
     name: boardintelligence.com
     paths:
@@ -3098,11 +3185,11 @@ services:
 
 
   - id: booking.com
-    name: Booking
+    name: Booking.com
     daily: true
     paths:
       - id: booking.com
-        description: The Booking website.
+        description: The Booking.com website.
       - id: developers.booking.com/mcp-server
         type: route
         official: true
@@ -3788,6 +3875,23 @@ services:
         description: The capimoney.com website.
 
 
+  - id: capitalone.com
+    name: Capital One
+    paths:
+      - id: capitalone.com
+        url: https://www.capitalone.com/
+        description: The Capital One website.
+
+
+  - id: capitecbank.co.za
+    name: Capitec Bank
+    aliases: [capitec]
+    paths:
+      - id: capitecbank.co.za
+        url: https://www.capitecbank.co.za/
+        description: The Capitec Bank website.
+
+
   - id: capitol.ai
     name: capitol.ai
     paths:
@@ -4150,11 +4254,11 @@ services:
 
 
   - id: chase.com
-    name: chase.com
+    name: Chase
     daily: true
     paths:
       - id: chase.com
-        description: The chase.com website.
+        description: The Chase website.
 
 
   - id: chatfuel.com
@@ -4235,6 +4339,14 @@ services:
         description: The cheers.tech website.
 
 
+  - id: chicagotribune.com
+    name: Chicago Tribune
+    paths:
+      - id: chicagotribune.com
+        url: https://www.chicagotribune.com/
+        description: The Chicago Tribune website.
+
+
   - id: chilipiper.com
     name: chilipiper.com
     paths:
@@ -4313,6 +4425,14 @@ services:
     paths:
       - id: chrt.com
         description: The chrt.com website.
+
+
+  - id: cibc.com
+    name: CIBC
+    paths:
+      - id: cibc.com
+        url: https://www.cibc.com/
+        description: The CIBC website.
 
 
   - id: cifrato.ai
@@ -4435,6 +4555,24 @@ services:
     paths:
       - id: cision.com
         description: The cision.com website.
+
+
+  - id: citi.com
+    name: Citi
+    aliases: [citibank]
+    paths:
+      - id: citi.com
+        url: https://www.citi.com/
+        description: The Citi website.
+
+
+  - id: citizensbank.com
+    name: Citizens Bank
+    aliases: [citizens]
+    paths:
+      - id: citizensbank.com
+        url: https://www.citizensbank.com/
+        description: The Citizens Bank website.
 
 
   - id: cityfurnish.com
@@ -4804,6 +4942,14 @@ services:
         description: The co.dev website.
 
 
+  - id: coach.com
+    name: Coach
+    paths:
+      - id: coach.com
+        url: https://www.coach.com/
+        description: The Coach website.
+
+
   - id: coasts.dev
     name: coasts.dev
     paths:
@@ -4875,11 +5021,11 @@ services:
 
 
   - id: codeberg.org
-    name: codeberg.org
+    name: Codeberg
     daily: true
     paths:
       - id: codeberg.org
-        description: The codeberg.org website.
+        description: The Codeberg website.
 
 
   - id: codecanary.ai
@@ -5686,6 +5832,14 @@ services:
         description: The count.co website.
 
 
+  - id: coupang.com
+    name: Coupang
+    paths:
+      - id: coupang.com
+        url: https://www.coupang.com/
+        description: The Coupang website.
+
+
   - id: coupl.money
     name: coupl.money
     paths:
@@ -5906,6 +6060,15 @@ services:
         description: The crustdata.com website.
 
 
+  - id: csiweb.com
+    name: CSI
+    aliases: [computer services inc]
+    paths:
+      - id: csiweb.com
+        url: https://www.csiweb.com/
+        description: The website of CSI, which provides digital banking software to banks.
+
+
   - id: ctgt.ai
     name: ctgt.ai
     paths:
@@ -6093,6 +6256,15 @@ services:
         description: The d2l.com website.
 
 
+  - id: daangn.com
+    name: Karrot
+    aliases: [danggeun, danggeun market, daangn]
+    paths:
+      - id: daangn.com
+        url: https://www.daangn.com/
+        description: The Korean website of Karrot (Danggeun), a neighbourhood marketplace.
+
+
   - id: dabba.com
     name: dabba.com
     paths:
@@ -6256,6 +6428,14 @@ services:
         description: The datumo.io website.
 
 
+  - id: daum.net
+    name: Daum
+    paths:
+      - id: daum.net
+        url: https://www.daum.net/
+        description: The Daum website.
+
+
   - id: daybreakhealth.com
     name: daybreakhealth.com
     paths:
@@ -6289,6 +6469,18 @@ services:
     paths:
       - id: daytona.io
         description: The Daytona website.
+
+
+  - id: dbs.com
+    name: DBS
+    aliases: [dbs bank]
+    paths:
+      - id: dbs.com
+        url: https://www.dbs.com/
+        description: DBS's group website.
+      - id: dbs.com.sg
+        url: https://www.dbs.com.sg/
+        description: DBS's website for Singapore, with personal banking.
 
 
   - id: dealfront.com
@@ -6515,6 +6707,14 @@ services:
         description: The depict.ai website.
 
 
+  - id: depop.com
+    name: Depop
+    paths:
+      - id: depop.com
+        url: https://www.depop.com/
+        description: The Depop website.
+
+
   - id: depot.dev
     name: Depot
     paths:
@@ -6565,6 +6765,14 @@ services:
     paths:
       - id: designhill.com
         description: The designhill.com website.
+
+
+  - id: desjardins.com
+    name: Desjardins
+    paths:
+      - id: desjardins.com
+        url: https://www.desjardins.com/
+        description: The Desjardins website.
 
 
   - id: deskimo.com
@@ -6779,6 +6987,14 @@ services:
     paths:
       - id: discourse.org
         description: The discourse.org website.
+
+
+  - id: discovery.co.za
+    name: Discovery Bank
+    paths:
+      - id: discovery.co.za
+        url: https://www.discovery.co.za/
+        description: The website of the Discovery group in South Africa, which includes Discovery Bank.
 
 
   - id: dispatch.space
@@ -8761,11 +8977,30 @@ services:
         description: The flyvaya.com website.
 
 
+  - id: fnb.co.za
+    name: FNB
+    aliases: [first national bank]
+    paths:
+      - id: fnb.co.za
+        url: https://www.fnb.co.za/
+        description: The website of FNB (First National Bank) in South Africa.
+
+
   - id: foaster.ai
     name: foaster.ai
     paths:
       - id: foaster.ai
         description: The foaster.ai website.
+
+
+  - id: folha.uol.com.br
+    name: Folha de S.Paulo
+    aliases: [folha]
+    paths:
+      - id: folha.uol.com.br
+        type: route
+        url: https://www.folha.uol.com.br/
+        description: The Folha de S.Paulo website.
 
 
   - id: folk.app
@@ -10066,11 +10301,11 @@ services:
 
 
   - id: google.com
-    name: google.com
+    name: Google
     daily: true
     paths:
       - id: google.com
-        description: The google.com website.
+        description: The Google website.
 
 
   - id: gooseworks.ai
@@ -10270,6 +10505,14 @@ services:
     paths:
       - id: grey.co
         description: The grey.co website.
+
+
+  - id: grindr.com
+    name: Grindr
+    paths:
+      - id: grindr.com
+        url: https://www.grindr.com/
+        description: The Grindr website.
 
 
   - id: gromo.in
@@ -11076,6 +11319,17 @@ services:
     paths:
       - id: hp.com
         description: The hp.com website.
+
+
+  - id: hsbc.com
+    name: HSBC
+    paths:
+      - id: hsbc.com
+        url: https://www.hsbc.com/
+        description: HSBC's group website.
+      - id: hsbc.co.uk
+        url: https://www.hsbc.co.uk/
+        description: HSBC's website for the UK, with personal banking.
 
 
   - id: hub.la
@@ -12571,11 +12825,45 @@ services:
         description: The kayako.com website.
 
 
+  - id: kbstar.com
+    name: KB Kookmin Bank
+    aliases: [kookmin bank, kb bank]
+    paths:
+      - id: kbstar.com
+        url: https://www.kbstar.com/
+        description: The KB Kookmin Bank website.
+
+
+  - id: kca.go.kr
+    name: Korea Consumer Agency
+    aliases: [kca]
+    paths:
+      - id: kca.go.kr
+        url: https://www.kca.go.kr/
+        description: The Korea Consumer Agency website.
+
+
+  - id: kde.org
+    name: KDE
+    paths:
+      - id: kde.org
+        description: The KDE website.
+
+
   - id: keap.com
     name: Keap
     paths:
       - id: keap.com
         description: The Keap website.
+
+
+  - id: kebhana.com
+    name: Hana Bank
+    aliases: [keb hana bank]
+    paths:
+      - id: kebhana.com
+        url: https://www.kebhana.com/
+        description: The Hana Bank website.
 
 
   - id: keepersecurity.com
@@ -12865,6 +13153,15 @@ services:
         description: The kodo.com website.
 
 
+  - id: kohls.com
+    name: Kohl's
+    aliases: [kohls]
+    paths:
+      - id: kohls.com
+        url: https://www.kohls.com/
+        description: The Kohl's website.
+
+
   - id: kokocares.org
     name: kokocares.org
     paths:
@@ -12915,6 +13212,18 @@ services:
     paths:
       - id: kopra.bio
         description: The kopra.bio website.
+
+
+  - id: korail.com
+    name: Korail
+    aliases: [korea railroad]
+    paths:
+      - id: korail.com
+        url: https://www.korail.com/
+        description: Korail's website, with train ticket booking.
+      - id: letskorail.com
+        url: https://www.letskorail.com/
+        description: Korail's earlier ticket booking address, which redirects to korail.com.
 
 
   - id: korrai.com
@@ -12978,6 +13287,15 @@ services:
     paths:
       - id: kredi.mx
         description: The kredi.mx website.
+
+
+  - id: kt.com
+    name: KT
+    aliases: [korea telecom]
+    paths:
+      - id: kt.com
+        url: https://www.kt.com/
+        description: The KT website.
 
 
   - id: kubecost.com
@@ -13508,6 +13826,15 @@ services:
         description: The lezzoo.com website.
 
 
+  - id: lguplus.com
+    name: LG Uplus
+    aliases: [lg u+]
+    paths:
+      - id: lguplus.com
+        url: https://www.lguplus.com/
+        description: The LG Uplus website.
+
+
   - id: librarlabs.com
     name: librarlabs.com
     paths:
@@ -13799,6 +14126,15 @@ services:
     paths:
       - id: llmdata.com
         description: The llmdata.com website.
+
+
+  - id: lloydsbank.com
+    name: Lloyds Bank
+    aliases: [lloyds]
+    paths:
+      - id: lloydsbank.com
+        url: https://www.lloydsbank.com/
+        description: The Lloyds Bank website.
 
 
   - id: lmnr.ai
@@ -14288,6 +14624,14 @@ services:
         description: The mailwarm.com website.
 
 
+  - id: mainichi.jp
+    name: The Mainichi
+    aliases: [mainichi, mainichi shimbun]
+    paths:
+      - id: mainichi.jp
+        description: The Mainichi website.
+
+
   - id: maintouch.com
     name: maintouch.com
     paths:
@@ -14500,6 +14844,18 @@ services:
     paths:
       - id: masterclass.com
         description: The masterclass.com website.
+
+
+  - id: mastodon.social
+    name: mastodon.social
+    aliases: [mastodon]
+    paths:
+      - id: mastodon.social
+        description: The mastodon.social server, run by the Mastodon project.
+      - id: docs.joinmastodon.org/client/token
+        type: route
+        official: true
+        description: "Mastodon's REST API, open on mastodon.social: an app registers itself, then signs in with the user's account. The server's rules ask for generative AI use to be disclosed."
 
 
   - id: mastra.ai
@@ -14857,6 +15213,18 @@ services:
     paths:
       - id: menza.ai
         description: The menza.ai website.
+
+
+  - id: mercadolibre.com
+    name: Mercado Libre
+    aliases: [mercado livre]
+    paths:
+      - id: mercadolibre.com
+        url: https://www.mercadolibre.com/
+        description: The Mercado Libre website.
+      - id: mercadolibre.com.ar
+        url: https://www.mercadolibre.com.ar/
+        description: Mercado Libre's website for Argentina.
 
 
   - id: mercoa.com
@@ -15383,6 +15751,15 @@ services:
         description: The modularit.bio website.
 
 
+  - id: moel.go.kr
+    name: Korea's Ministry of Employment and Labor
+    aliases: [ministry of employment and labor, moel]
+    paths:
+      - id: moel.go.kr
+        url: https://www.moel.go.kr/
+        description: The website of Korea's Ministry of Employment and Labor.
+
+
   - id: mogenius.com
     name: mogenius.com
     paths:
@@ -15530,6 +15907,14 @@ services:
         description: The morf.health website.
 
 
+  - id: morganstanley.com
+    name: Morgan Stanley
+    paths:
+      - id: morganstanley.com
+        url: https://www.morganstanley.com/
+        description: The Morgan Stanley website.
+
+
   - id: morningstar.com
     name: Morningstar
     daily: true
@@ -15651,6 +16036,15 @@ services:
         description: The mozper.com website.
 
 
+  - id: mtb.com
+    name: M&T Bank
+    aliases: [m&t]
+    paths:
+      - id: mtb.com
+        url: https://www.mtb.com/
+        description: The M&T Bank website.
+
+
   - id: mthsense.com
     name: mthsense.com
     paths:
@@ -15729,6 +16123,14 @@ services:
         description: Mural's remote MCP server.
       - id: mural.co
         description: The Mural website.
+
+
+  - id: musinsa.com
+    name: Musinsa
+    paths:
+      - id: musinsa.com
+        url: https://www.musinsa.com/
+        description: The Musinsa website.
 
 
   - id: mutiny.com
@@ -15888,11 +16290,28 @@ services:
         description: The narvar.com website.
 
 
+  - id: nationwide.co.uk
+    name: Nationwide Building Society
+    aliases: [nationwide uk]
+    paths:
+      - id: nationwide.co.uk
+        url: https://www.nationwide.co.uk/
+        description: The Nationwide Building Society website.
+
+
   - id: naturallclub.com
     name: naturallclub.com
     paths:
       - id: naturallclub.com
         description: The naturallclub.com website.
+
+
+  - id: natwest.com
+    name: NatWest
+    paths:
+      - id: natwest.com
+        url: https://www.natwest.com/
+        description: The NatWest website.
 
 
   - id: nautilus.co
@@ -15931,11 +16350,11 @@ services:
 
 
   - id: naver.com
-    name: naver.com
+    name: Naver
     daily: true
     paths:
       - id: naver.com
-        description: The naver.com website.
+        description: The Naver website.
 
 
   - id: navier.ai
@@ -15943,6 +16362,17 @@ services:
     paths:
       - id: navier.ai
         description: The navier.ai website.
+
+
+  - id: nbc.ca
+    name: National Bank of Canada
+    paths:
+      - id: nbc.ca
+        url: https://www.nbc.ca/
+        description: The National Bank of Canada website.
+      - id: bnc.ca
+        url: https://www.bnc.ca/
+        description: National Bank of Canada's website in French.
 
 
   - id: ncompass.tech
@@ -16181,6 +16611,23 @@ services:
         description: The ngt.academy website.
 
 
+  - id: nhis.or.kr
+    name: Korea's National Health Insurance Service
+    aliases: [national health insurance service, nhis]
+    paths:
+      - id: nhis.or.kr
+        url: https://www.nhis.or.kr/
+        description: The website of Korea's National Health Insurance Service.
+
+
+  - id: nikkei.com
+    name: Nikkei
+    paths:
+      - id: nikkei.com
+        url: https://www.nikkei.com/
+        description: The Nikkei website.
+
+
   - id: nimbic-ai.com
     name: nimbic-ai.com
     paths:
@@ -16260,6 +16707,15 @@ services:
     paths:
       - id: nomod.com
         description: The nomod.com website.
+
+
+  - id: nonghyup.com
+    name: NH NongHyup Bank
+    aliases: [nonghyup bank, nh bank]
+    paths:
+      - id: nonghyup.com
+        url: https://www.nonghyup.com/
+        description: The NH NongHyup Bank website.
 
 
   - id: nordlayer.com
@@ -16436,6 +16892,17 @@ services:
         description: The nsave.com website.
 
 
+  - id: nts.go.kr
+    name: Korea's National Tax Service
+    aliases: [national tax service, hometax]
+    paths:
+      - id: nts.go.kr
+        url: https://www.nts.go.kr/
+        description: The website of Korea's National Tax Service.
+      - id: hometax.go.kr
+        description: Hometax, the National Tax Service's online tax filing service.
+
+
   - id: nuanced.dev
     name: nuanced.dev
     paths:
@@ -16542,7 +17009,7 @@ services:
     daily: true
     paths:
       - id: nytimes.com
-        description: The The New York Times website.
+        description: The New York Times website.
 
 
   - id: o11.ai
@@ -16578,6 +17045,15 @@ services:
     paths:
       - id: obsidian.md
         description: The Obsidian website.
+
+
+  - id: ocbc.com
+    name: OCBC
+    aliases: [ocbc bank]
+    paths:
+      - id: ocbc.com
+        url: https://www.ocbc.com/
+        description: The OCBC website.
 
 
   - id: ochre-bio.com
@@ -18583,6 +19059,15 @@ services:
         description: The pluto.markets website.
 
 
+  - id: pnc.com
+    name: PNC Bank
+    aliases: [pnc]
+    paths:
+      - id: pnc.com
+        url: https://www.pnc.com/
+        description: The PNC Bank website.
+
+
   - id: pocket.so
     name: pocket.so
     paths:
@@ -19788,6 +20273,15 @@ services:
     paths:
       - id: razorpay.com
         description: The Razorpay website.
+
+
+  - id: rbcroyalbank.com
+    name: RBC Royal Bank
+    aliases: [rbc, royal bank of canada]
+    paths:
+      - id: rbcroyalbank.com
+        url: https://www.rbcroyalbank.com/
+        description: The RBC Royal Bank website.
 
 
   - id: rct.ai
@@ -21316,6 +21810,15 @@ services:
         description: The sazabi.com website.
 
 
+  - id: sc.com
+    name: Standard Chartered
+    aliases: [standard chartered bank]
+    paths:
+      - id: sc.com
+        url: https://www.sc.com/
+        description: The Standard Chartered website.
+
+
   - id: scalarfield.io
     name: scalarfield.io
     paths:
@@ -21386,6 +21889,20 @@ services:
         description: The schneider-electric.com website.
 
 
+  - id: schwab.com
+    name: Charles Schwab
+    aliases: [schwab]
+    paths:
+      - id: schwab.com
+        url: https://www.schwab.com/
+        description: The Charles Schwab website.
+      - id: schwab.com/trading/ai-integrations
+        type: route
+        official: true
+        url: https://www.schwab.com/trading/ai-integrations
+        description: Charles Schwab's MCP server, for reading accounts and preparing trades from ChatGPT or Claude (not Claude Code). Needs a U.S.-based Schwab account and a sign-in every seven days.
+
+
   - id: sciloop.dev
     name: sciloop.dev
     paths:
@@ -21415,6 +21932,14 @@ services:
     paths:
       - id: scopear.com
         description: The scopear.com website.
+
+
+  - id: scotiabank.com
+    name: Scotiabank
+    paths:
+      - id: scotiabank.com
+        url: https://www.scotiabank.com/
+        description: The Scotiabank website.
 
 
   - id: scoutapm.com
@@ -21843,6 +22368,14 @@ services:
         description: The shimmer.care website.
 
 
+  - id: shinhan.com
+    name: Shinhan Bank
+    paths:
+      - id: shinhan.com
+        url: https://www.shinhan.com/
+        description: The Shinhan Bank website.
+
+
   - id: shinkei.systems
     name: shinkei.systems
     paths:
@@ -22113,6 +22646,14 @@ services:
         description: The signadot.com website.
 
 
+  - id: signal.org
+    name: Signal
+    aliases: [signal messenger]
+    paths:
+      - id: signal.org
+        description: The Signal website.
+
+
   - id: signatur.bio
     name: signatur.bio
     paths:
@@ -22345,6 +22886,18 @@ services:
     paths:
       - id: skio.com
         description: The skio.com website.
+
+
+  - id: sktelecom.com
+    name: SK Telecom
+    aliases: [skt]
+    paths:
+      - id: sktelecom.com
+        url: https://www.sktelecom.com/
+        description: SK Telecom's corporate website.
+      - id: tworld.co.kr
+        url: https://www.tworld.co.kr/
+        description: T world, SK Telecom's customer service website.
 
 
   - id: skuad.io
@@ -22883,10 +23436,12 @@ services:
 
 
   - id: sourcehut.org
-    name: sourcehut.org
+    name: SourceHut
     paths:
       - id: sourcehut.org
-        description: The sourcehut.org website.
+        description: SourceHut's project website.
+      - id: sr.ht
+        description: SourceHut's code hosting service.
 
 
   - id: sourcify.com
@@ -23201,6 +23756,14 @@ services:
         description: The sre.ai website.
 
 
+  - id: ssg.com
+    name: SSG.com
+    paths:
+      - id: ssg.com
+        url: https://www.ssg.com/
+        description: The SSG.com website.
+
+
   - id: sst.dev
     name: SST
     paths:
@@ -23346,6 +23909,15 @@ services:
     paths:
       - id: starkbank.com
         description: The starkbank.com website.
+
+
+  - id: starlingbank.com
+    name: Starling Bank
+    aliases: [starling]
+    paths:
+      - id: starlingbank.com
+        url: https://www.starlingbank.com/
+        description: The Starling Bank website.
 
 
   - id: starlingmedical.com
@@ -24418,6 +24990,15 @@ services:
         description: The taxgpt.com website.
 
 
+  - id: td.com
+    name: TD
+    aliases: [td bank, td canada trust]
+    paths:
+      - id: td.com
+        url: https://www.td.com/
+        description: The TD website.
+
+
   - id: teachable.com
     name: teachable.com
     paths:
@@ -24799,7 +25380,7 @@ services:
     daily: true
     paths:
       - id: theguardian.com
-        description: The The Guardian website.
+        description: The Guardian website.
 
 
   - id: thehog.ai
@@ -24856,6 +25437,15 @@ services:
     paths:
       - id: theorem.dev
         description: The theorem.dev website.
+
+
+  - id: therealreal.com
+    name: The RealReal
+    aliases: [realreal]
+    paths:
+      - id: therealreal.com
+        url: https://www.therealreal.com/
+        description: The RealReal website.
 
 
   - id: therealroots.com
@@ -25068,6 +25658,13 @@ services:
     paths:
       - id: timescale.com
         description: The timescale.com website.
+
+
+  - id: tinder.com
+    name: Tinder
+    paths:
+      - id: tinder.com
+        description: The Tinder website.
 
 
   - id: tinfoil.sh
@@ -25545,6 +26142,14 @@ services:
         description: The Tripadvisor website.
 
 
+  - id: triplegangers.com
+    name: Triplegangers
+    paths:
+      - id: triplegangers.com
+        url: https://www.triplegangers.com/
+        description: The Triplegangers website.
+
+
   - id: triplewhale.com
     name: Triple Whale
     paths:
@@ -25602,6 +26207,14 @@ services:
     paths:
       - id: truera.com
         description: The truera.com website.
+
+
+  - id: truist.com
+    name: Truist
+    paths:
+      - id: truist.com
+        url: https://www.truist.com/
+        description: The Truist website.
 
 
   - id: trusspayments.com
@@ -26110,6 +26723,14 @@ services:
         description: The ubits.com website.
 
 
+  - id: ubs.com
+    name: UBS
+    paths:
+      - id: ubs.com
+        url: https://www.ubs.com/
+        description: The UBS website.
+
+
   - id: udacity.com
     name: udacity.com
     paths:
@@ -26151,6 +26772,15 @@ services:
     paths:
       - id: ukg.com
         description: The ukg.com website.
+
+
+  - id: ulta.com
+    name: Ulta Beauty
+    aliases: [ulta]
+    paths:
+      - id: ulta.com
+        url: https://www.ulta.com/
+        description: The Ulta Beauty website.
 
 
   - id: ultralig.ht
@@ -26221,6 +26851,15 @@ services:
     paths:
       - id: unit4.com
         description: The unit4.com website.
+
+
+  - id: united.com
+    name: United Airlines
+    aliases: [united]
+    paths:
+      - id: united.com
+        url: https://www.united.com/
+        description: The United Airlines website.
 
 
   - id: unitedmasters.com
@@ -26309,6 +26948,15 @@ services:
     paths:
       - id: unusual.ai
         description: The unusual.ai website.
+
+
+  - id: uob.com.sg
+    name: UOB
+    aliases: [united overseas bank]
+    paths:
+      - id: uob.com.sg
+        url: https://www.uob.com.sg/
+        description: The UOB website.
 
 
   - id: up.codes
@@ -26446,6 +27094,15 @@ services:
     paths:
       - id: usatoday.com
         description: The USA Today website.
+
+
+  - id: usbank.com
+    name: U.S. Bank
+    aliases: [us bank]
+    paths:
+      - id: usbank.com
+        url: https://www.usbank.com/
+        description: The U.S. Bank website.
 
 
   - id: useagave.com
@@ -27728,6 +28385,18 @@ services:
         description: The webiny.com website.
 
 
+  - id: wechat.com
+    name: WeChat
+    aliases: [weixin]
+    paths:
+      - id: wechat.com
+        url: https://www.wechat.com/
+        description: WeChat's international website.
+      - id: weixin.qq.com
+        type: route
+        description: Weixin, WeChat's website for mainland China.
+
+
   - id: weekday.works
     name: weekday.works
     paths:
@@ -27757,11 +28426,11 @@ services:
 
 
   - id: wellsfargo.com
-    name: wellsfargo.com
+    name: Wells Fargo
     daily: true
     paths:
       - id: wellsfargo.com
-        description: The wellsfargo.com website.
+        description: The Wells Fargo website.
 
 
   - id: wereno.com
@@ -27815,6 +28484,14 @@ services:
     paths:
       - id: whatnot.com
         description: The whatnot.com website.
+
+
+  - id: whatsapp.com
+    name: WhatsApp
+    paths:
+      - id: whatsapp.com
+        url: https://www.whatsapp.com/
+        description: The WhatsApp website.
 
 
   - id: wheelhouse.com
@@ -27889,6 +28566,15 @@ services:
     paths:
       - id: wildmoose.ai
         description: The wildmoose.ai website.
+
+
+  - id: williams-sonoma.com
+    name: Williams Sonoma
+    aliases: [williams-sonoma]
+    paths:
+      - id: williams-sonoma.com
+        url: https://www.williams-sonoma.com/
+        description: The Williams Sonoma website.
 
 
   - id: willowvoice.com
@@ -28138,6 +28824,14 @@ services:
         description: The woodpecker-ci.org website.
 
 
+  - id: wooribank.com
+    name: Woori Bank
+    paths:
+      - id: wooribank.com
+        url: https://www.wooribank.com/
+        description: The Woori Bank website.
+
+
   - id: wordware.ai
     name: Wordware
     paths:
@@ -28314,7 +29008,7 @@ services:
     daily: true
     paths:
       - id: wsj.com
-        description: The The Wall Street Journal website.
+        description: The Wall Street Journal website.
 
 
   - id: wundergraph.com
@@ -28386,6 +29080,18 @@ services:
     paths:
       - id: xero.com
         description: The Xero website.
+
+
+  - id: xiaohongshu.com
+    name: Xiaohongshu
+    aliases: [rednote, red note]
+    paths:
+      - id: xiaohongshu.com
+        url: https://www.xiaohongshu.com/
+        description: Xiaohongshu's website for mainland China.
+      - id: rednote.com
+        url: https://www.rednote.com/
+        description: Xiaohongshu's website for international accounts, under the name rednote.
 
 
   - id: xiaomi.com

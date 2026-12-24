@@ -54,6 +54,13 @@ def test_repo_catalog_is_valid() -> None:
     load_catalog(Path(__file__).parent.parent / "catalog" / "services.yaml")
 
 
+def test_every_tracker_entry_has_a_service_page() -> None:  # D81
+    folder = Path(__file__).parent.parent / "catalog"
+    listed = load_catalog(folder / "services.yaml").by_id
+    incidents = load_incidents(folder / "incidents.yaml")
+    assert sorted({x.service for x in incidents} - set(listed)) == []
+
+
 def _one(path: str, extra_service: str = "") -> str:
     return f"""
 version: 1
