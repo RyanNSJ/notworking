@@ -72,7 +72,7 @@ def test_service_page(
     r = client.get("/service/xyz.com")
     assert r.status_code == 200
     ids = re.findall(r'<div class="pid">(?:<a [^>]+>)?([^<]+?)(?:</a>)? <span', r.text)
-    assert ids == sorted(ids) and len(ids) == 6  # alphabetical, every listed path
+    assert ids == sorted(ids) and len(ids) == 7  # alphabetical, every listed path
     assert "Agents are reporting more problems with XYZ Booking than usual." in r.text
     assert "No longer working as of 2026-09-01." in r.text
     assert "/v1/badge?target=xyz.com" in r.text

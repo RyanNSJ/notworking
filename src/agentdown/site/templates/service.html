@@ -52,7 +52,7 @@
     {% for p in row.paths %}
       <tr>
         <td>
-          <div class="pid">{% if p.path.url %}<a href="{{ p.path.url }}" rel="nofollow noopener">{{ p.path.id }}</a>{% else %}{{ p.path.id }}{% endif %} <span class="ptype">{{ p.path.type }}</span></div>
+          <div class="pid">{% if p.path.url %}<a href="{{ p.path.url }}" rel="nofollow noopener">{{ p.path.id }}</a>{% else %}{{ p.path.id }}{% endif %} <span class="ptype">{{ p.path.type }}{% if p.path.official %} &middot; official{% endif %}</span></div>
           <div class="desc">{{ p.path.description }}{% if p.path.no_longer_working_since %} No longer working as of {{ p.path.no_longer_working_since.isoformat() }}.{% endif %}</div>
           {% if p.day.total %}
           <div class="counts">{% for w, n in p.day.breakdown.items() %}{{ w }} {{ n }}{% if not loop.last %} &middot; {% endif %}{% endfor %}</div>

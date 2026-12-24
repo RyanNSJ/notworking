@@ -97,6 +97,8 @@ def _path_entry(path: AccessPath, counts: PathCounts) -> dict[str, object]:
     if path.url:
         entry["url"] = path.url
     entry["description"] = path.description
+    if path.official:
+        entry["official"] = True
     if path.no_longer_working_since:
         entry["no_longer_working_since"] = _iso(path.no_longer_working_since)
     return entry | _counts(counts)

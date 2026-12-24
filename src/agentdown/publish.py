@@ -216,6 +216,8 @@ Each access path's `status` is one of:
 `last_report_at` is the latest report in the last 7 days, all as context only. `summary` says \
 it in one sentence.
 
+`official: true` marks a path published by the service itself, like its own API or MCP server.
+
 A target that isn't in the catalogue comes back with `listed: false`, a `summary` and its own \
 `status` and counts, but no `service` or `access_paths`.
 
