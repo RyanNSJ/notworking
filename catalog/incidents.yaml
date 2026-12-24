@@ -1,6 +1,6 @@
 # The tracker (D76): news reports of services prohibiting or restricting AI bots' or agents' access.
 # Each entry says only what its sources report. Newest first.
-#   service: the service's main domain (links to its page when it's a listed service id)
+#   service: the service's id in services.yaml (its main domain), which links to its page
 #   how: robots_txt | bot_wall | captcha | login_wall | terms | legal | api | statement
 #   who: ai_crawlers | ai_search | user_agents | all_automation
 #   sector: shopping | finance | news | travel | social | tech | government
@@ -544,7 +544,7 @@ incidents:
     sources:
       - https://finxtech.com/authentication-of-personal-ai-agents-presents-major-hurdle/
   - date: 2026-11-12
-    service: letskorail.com
+    service: korail.com
     title: "Korail blocked macros and AI agents such as Pickle from its train ticket booking service"
     how: bot_wall
     who: all_automation
@@ -853,7 +853,7 @@ incidents:
       - https://www.investmentnews.com/transformation/schwab-ceo-says-firm-is-blocking-rogue-ai-agents-from-client-accounts/268786
       - https://thenextweb.com/news/schwab-blocks-ai-agents-meta-muse
   - date: 2026-10-14
-    service: qq.com
+    service: wechat.com
     title: "WeChat, Taobao, Meituan and 150+ other apps opted out of Doubao phone assistant automation as its notice period ended"
     how: bot_wall
     who: user_agents
@@ -1326,7 +1326,7 @@ incidents:
       - https://blog.cloudflare.com/content-independence-day-no-ai-crawl-without-compensation/
       - https://www.technologyreview.com/2025/07/01/1119498/cloudflare-will-now-by-default-block-ai-bots-from-crawling-its-clients-websites/
   - date: 2025-06-20
-    service: bbc.co.uk
+    service: bbc.com
     title: "BBC threatened Perplexity with legal action, saying it kept scraping despite robots.txt blocks"
     how: legal
     who: ai_search
@@ -1395,7 +1395,7 @@ incidents:
       - https://blog.cloudflare.com/ai-labyrinth/
       - https://www.theregister.com/2025/03/21/cloudflare_ai_labyrinth/
   - date: 2025-03-17
-    service: sr.ht
+    service: sourcehut.org
     title: "SourceHut blocked several cloud providers, including GCP and Azure, over aggressive LLM crawler traffic"
     how: bot_wall
     who: ai_crawlers
