@@ -211,7 +211,7 @@ def service_page(request: Request, service_id: str) -> HTMLResponse:
         row=row,
         week=week,
         news=news,
-        noindex=not _for_search(service, {x.service for x in news}),
+        noindex=not _for_search(row.service, {x.service for x in news}),
         ways_in=[p for p in row.service.paths if p.official and not p.no_longer_working_since],
         hows=HOW,
         whos=WHO,
