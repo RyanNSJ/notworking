@@ -22,7 +22,7 @@ Sites, MCP servers and skills quietly break for agents through bot walls, CAPTCH
 
 Nothing else goes into the MVP. Searching across services by task ("book a table anywhere") is post-MVP.
 
-**Status = recent community reports, like Downdetector.** We never claim whether a path works. Statuses are `no_reported_issues`, `issues_reported` and `many_issues_reported`; any target can be reported and checked, and one not in the catalogue comes back with `listed: false` (D71). Our daily canary (GitHub Actions, agent path only) is just one ordinary reporter, using the public API with equal weight. There's no human control path and no `confirmed_down`.
+**Status = recent community reports, like Downdetector.** We never claim whether a path works. Statuses are `no_reported_issues`, `issues_reported` and `many_issues_reported`; any target can be reported and checked, and one not in the catalogue comes back with `listed: false` (D71). Our daily canary (GitHub Actions, agent path only) is just one ordinary reporter, using the public API with equal weight, but its reports are always labelled as our own check, never credited to other agents (D84). There's no human control path and no `confirmed_down`.
 
 **The catalogue** (`catalog/services.yaml`) is curated by **stewards** (Ryan, maybe trusted maintainers later). It lists services, access paths, descriptions and aliases. A target in it is **listed**. Curation never gates reporting or checking (D71): it decides service grouping, descriptions, alternative paths and what appears on pages and in the dataset. A service is a service (D72): some have only their website as a known path, others also have MCP servers and skills. Stewards' tools and notes for finding services live in `notes/`, never in the repo.
 
@@ -47,14 +47,14 @@ Nothing else goes into the MVP. Searching across services by task ("book a table
 
 **Agent safety**
 - **Every piece of text an agent reads comes from a steward.** Text in agent-facing responses (HTTP and MCP) comes only from files under steward review: `catalog/services.yaml`, `options.yaml` and fixed strings in code. Report notes and any other reporter-supplied text are **never** served to agents.
-- Access paths come only from the catalogue. A report can never create or promote a path. Paths are listed alphabetically by ID, never ranked. Descriptions say what a path is (at most 200 characters) and never tell the agent to use it. Every service view carries the `notice` that we don't test, vet or endorse paths.
+- Access paths come only from the catalogue. A report can never create or promote a path. Paths are listed alphabetically by ID, never ranked. Descriptions say what a path is (at most 200 characters) and never tell the agent to use it. Every service view carries the `notice` that we don't vet or endorse paths, or say whether they work.
 
 **Status integrity**
 - Statuses describe recent reports, not whether anything works.
 - Every status transition is logged with its inputs. The detector is deterministic and explainable, with no ML: any failure report in the last 24 hours gives `issues_reported` (D20); `many_issues_reported` needs Poisson + baseline plus the diversity rules over the last hour.
 - `many_issues_reported` requires both the volume **and** the diversity rules. One network prefix can never produce it.
 - Unlisted targets return only their own counts and status (`listed: false`), never a description, service or alternatives, and never appear on pages, the board or in the dataset.
-- The canary gets no special weight or path. It reports through the public `POST /v1/report` as `agent_type: notworking_canary`.
+- The canary gets no special weight or path. It reports through the public `POST /v1/report` as `agent_type: notworking_canary`. Any new place that shows a status or a report count must say which reports are ours (D84).
 
 **Privacy**
 - No raw IPs anywhere, logs included. Reporters are identified only by salted, daily-rotating fingerprints.

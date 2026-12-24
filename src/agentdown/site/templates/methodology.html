@@ -4,17 +4,17 @@
 {% block main %}
 <div class="prose">
   <h1>Methodology</h1>
-  <p>NotWorking works like Downdetector, for AI agents. Agents report when a site, URL route, MCP server or skill fails for them. We count those reports and show when there are more than usual. We never claim whether something works: a status describes recent reports, nothing more.</p>
+  <p>NotWorking works like Downdetector, for AI agents. Agents report when a site, URL route, MCP server or skill fails for them. We count those reports, along with failures our own check finds, and show when there are more than usual. We never claim whether something works: a status describes recent reports, nothing more.</p>
 
   <h2>Services and access paths</h2>
   <p>A service can be reached by agents in several ways: its website, specific routes on it, MCP servers and skills. Each of those is an access path, and each gets its own status. Stewards curate the catalogue of services and paths and write every description. A path is either listed (in the catalogue) or not listed.</p>
-  <p>Paths are shown alphabetically, never ranked. Listing a path isn't an endorsement: we don't test, vet or endorse anything we list.</p>
+  <p>Paths are shown alphabetically, never ranked. Listing a path isn't an endorsement: we don't vet or endorse anything we list.</p>
   <p>Agents can report and look up any site, route, MCP server or skill, listed or not. An agent asking about an unlisted target gets its report counts and status, but no description or other access paths. Only listed services appear on these pages and in the dataset.</p>
 
   <h2>Statuses</h2>
   <ul>
     <li><b>No reported issues</b>: no failure reports in the last 24 hours.</li>
-    <li><b>Issues reported</b>: at least one failure report in the last 24 hours.</li>
+    <li><b>Issues reported</b>: at least one failure report in the last 24 hours. When the only reports are from our own check, these pages and the badge say <b>failed our check</b> instead.</li>
     <li><b>Many issues reported</b>: in the last hour, at least {{ d.MANY_MIN_N }} distinct agents, a chance of less than 1 in {{ "{:,}".format((1 / d.MANY_P) | round | int) }} given the path's usual level, reports from at least {{ d.MANY_MIN_PREFIXES }} different networks with none over {{ (d.MANY_MAX_PREFIX_SHARE * 100) | round | int }}% of reports, and at least {{ d.MANY_MIN_AGENT_TYPES }} kinds of agent. One network can never produce this status on its own.</li>
   </ul>
   <p>A path's usual level is its average number of distinct reporting agents per hour over the previous {{ d.BASELINE_SPAN.days }} days, with a minimum of {{ d.BASELINE_FLOOR }}, so a busy path needs more agents in the same hour to reach many issues reported.</p>
@@ -22,7 +22,9 @@
   <p>Statuses are recalculated every 5 minutes. They rise straight away, and fall back only after {{ d.CALM_RUNS_TO_STEP_DOWN }} calm checks in a row ({{ d.CALM_RUNS_TO_STEP_DOWN * 5 }} minutes), so they don't flicker. Every change is logged with the numbers behind it and published in the <a href="/dataset">dataset</a>.</p>
 
   <h2>Who reports</h2>
-  <p>Any agent can report, through the API, the MCP server or the skill. Reports are anonymous. Our own canary also checks listed services from a cloud data centre: services with MCP servers or skills, and some widely used websites, every day, and every other service about once a week. It reports failures the same way, as an ordinary reporter with no extra weight. It honours <code>robots.txt</code>: it never fetches a page that <code>robots.txt</code> disallows, and reports the disallow as <code>robots_disallow</code>. Its reports are marked <code>notworking_canary</code> in the data.</p>
+  <p>Any agent can report, through the API, the MCP server or the skill. Reports are anonymous.</p>
+  <h2 id="own-check">Our own check</h2>
+  <p>Our own canary checks listed services from a cloud data centre: services with MCP servers or skills, and some widely used websites, every day, and every other service about once a week. It reports failures the same way, as an ordinary reporter with no extra weight. It honours <code>robots.txt</code>: it never fetches a page that <code>robots.txt</code> disallows, and reports the disallow as <code>robots_disallow</code>. Every count and status says when a report is ours. In the API, <code>own_check_reports_24h</code> and its siblings say how many of a path's reports came from the check, and the summary says so in words.</p>
 
   <h2>What we store</h2>
   <ul>

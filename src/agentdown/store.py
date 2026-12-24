@@ -7,6 +7,7 @@ transactions and tests control time.
 import datetime as dt
 import secrets
 from collections import Counter
+from collections.abc import Iterable
 from dataclasses import dataclass, field
 
 import sqlalchemy as sa
@@ -130,6 +131,10 @@ def insert_report(conn: Connection, **values: object) -> None:
     conn.execute(reports.insert().values(**values))
 
 
+# Our own check's reports (D51). They count like any other, and are labelled as ours (D84).
+OWN_CHECK = "notworking_canary"
+
+
 @dataclass
 class PathCounts:
     failure_reports: int = 0
@@ -140,6 +145,30 @@ class PathCounts:
     breakdown_7d: dict[str, int] = field(default_factory=dict)
     last_report_at: dt.datetime | None = None  # the latest in the last 7 days
     status: str = "no_reported_issues"  # set by the detector (M4)
+    # How many of the reports above came from our own check, and what each side saw (D84).
+    own_check: int = 0
+    own_check_24h: int = 0
+    own_check_7d: int = 0
+    own_check_last_at: dt.datetime | None = None
+    own_check_what: list[str] = field(default_factory=list)  # in its latest report
+    agents_last_at: dt.datetime | None = None
+    agents_what_7d: set[str] = field(default_factory=set)
+
+    @property
+    def agents_24h(self) -> int:
+        return self.failure_reports_24h - self.own_check_24h
+
+    @property
+    def agents_7d(self) -> int:
+        return self.failure_reports_7d - self.own_check_7d
+
+
+def own_check_only(counts: Iterable[PathCounts]) -> bool:
+    """Whether these paths' `issues_reported` rests only on our own check (D84)."""
+    raised = [c for c in counts if c.status != "no_reported_issues"]
+    return bool(raised) and all(
+        c.status == "issues_reported" and c.own_check_7d and not c.agents_24h for c in raised
+    )
 
 
 def path_counts(conn: Connection, path_ids: list[str], now: dt.datetime) -> dict[str, PathCounts]:
@@ -150,6 +179,7 @@ def path_counts(conn: Connection, path_ids: list[str], now: dt.datetime) -> dict
             targets.c.target_id,
             reports.c.reporter_fp,
             reports.c.what_failed,
+            reports.c.agent_type,
             reports.c.created_at,
         )
         .join(targets, targets.c.pk == reports.c.target_pk)
@@ -163,9 +193,19 @@ def path_counts(conn: Connection, path_ids: list[str], now: dt.datetime) -> dict
     reporters: dict[str, set[str]] = {pid: set() for pid in path_ids}
     breakdowns: dict[str, Counter[str]] = {pid: Counter() for pid in path_ids}
     weeks: dict[str, Counter[str]] = {pid: Counter() for pid in path_ids}
-    for tid, fp, what_failed, created in rows:
-        c, created = out[tid], utc(created)
+    for tid, fp, what_failed, agent_type, created in rows:
+        c, created, own = out[tid], utc(created), agent_type == OWN_CHECK
         c.failure_reports_7d += 1
+        if own:
+            c.own_check_7d += 1
+            c.own_check_24h += created > now - CONTEXT_WINDOW
+            c.own_check += created > now - WINDOW
+            if c.own_check_last_at is None or created > c.own_check_last_at:
+                c.own_check_last_at, c.own_check_what = created, sorted(what_failed or [])
+        else:
+            c.agents_what_7d.update(what_failed or [])
+            if c.agents_last_at is None or created > c.agents_last_at:
+                c.agents_last_at = created
         weeks[tid].update(what_failed or [])
         if created > now - CONTEXT_WINDOW:
             c.failure_reports_24h += 1
@@ -310,6 +350,7 @@ DAY_BUCKETS = 96  # 24 hours of 15-minute buckets
 class DayActivity:
     buckets: list[int] = field(default_factory=lambda: [0] * DAY_BUCKETS)  # oldest first
     total: int = 0
+    own_check: int = 0  # of the total, from our own check (D84)
     breakdown: dict[str, int] = field(default_factory=dict)
 
 
@@ -317,7 +358,12 @@ def day_activity(conn: Connection, path_ids: list[str], now: dt.datetime) -> dic
     """Failure reports per path over the last 24 hours, in 15-minute buckets."""
     start = now - BUCKET * DAY_BUCKETS
     rows = conn.execute(
-        sa.select(targets.c.target_id, reports.c.what_failed, reports.c.created_at)
+        sa.select(
+            targets.c.target_id,
+            reports.c.what_failed,
+            reports.c.agent_type,
+            reports.c.created_at,
+        )
         .join(targets, targets.c.pk == reports.c.target_pk)
         .where(
             targets.c.target_id.in_(path_ids),
@@ -327,10 +373,11 @@ def day_activity(conn: Connection, path_ids: list[str], now: dt.datetime) -> dic
     ).all()
     out = {pid: DayActivity() for pid in path_ids}
     tallies: dict[str, Counter[str]] = {pid: Counter() for pid in path_ids}
-    for tid, what_failed, created in rows:
+    for tid, what_failed, agent_type, created in rows:
         i = min(DAY_BUCKETS - 1, int((utc(created) - start) / BUCKET))
         out[tid].buckets[i] += 1
         out[tid].total += 1
+        out[tid].own_check += agent_type == OWN_CHECK
         tallies[tid].update(what_failed or [])
     for pid, a in out.items():
         a.breakdown = dict(tallies[pid].most_common())
@@ -339,20 +386,22 @@ def day_activity(conn: Connection, path_ids: list[str], now: dt.datetime) -> dic
 
 def daily_failures(
     conn: Connection, path_ids: list[str], today: dt.date, days: int
-) -> list[tuple[dt.date, int]]:
-    """Failure reports across these paths per UTC day, the last `days` days (today included)."""
+) -> list[tuple[dt.date, int, int]]:
+    """Failure reports across these paths per UTC day, the last `days` days (today included):
+    (day, all reports, those from our own check)."""
     first = today - dt.timedelta(days=days - 1)
     rows = conn.execute(
-        sa.select(reports.c.created_at)
+        sa.select(reports.c.agent_type, reports.c.created_at)
         .join(targets, targets.c.pk == reports.c.target_pk)
         .where(
             targets.c.target_id.in_(path_ids),
             reports.c.outcome == "failed",
             reports.c.created_at >= dt.datetime.combine(first, dt.time(), dt.UTC),
         )
-    ).scalars()
-    per_day = Counter(utc(created).date() for created in rows)
-    return [(d, per_day[d]) for d in (first + dt.timedelta(days=i) for i in range(days))]
+    ).all()
+    per_day = Counter(utc(created).date() for _, created in rows)
+    own = Counter(utc(created).date() for agent, created in rows if agent == OWN_CHECK)
+    return [(d, per_day[d], own[d]) for d in (first + dt.timedelta(days=i) for i in range(days))]
 
 
 def listed_reports(conn: Connection, before: dt.datetime) -> list[sa.Row]:
@@ -367,6 +416,7 @@ def listed_reports(conn: Connection, before: dt.datetime) -> list[sa.Row]:
                 reports.c.outcome,
                 reports.c.what_failed,
                 reports.c.reporter_fp,
+                reports.c.agent_type,
                 reports.c.created_at,
             )
             .join(targets, targets.c.pk == reports.c.target_pk)
@@ -455,20 +505,19 @@ def delete_old_checks(conn: Connection, now: dt.datetime) -> None:
     conn.execute(lookups.delete().where(lookups.c.created_at < now - CHECKS_KEPT))
 
 
-def site_counts(conn: Connection, now: dt.datetime, window: dt.timedelta) -> tuple[int, int]:
-    """Status lookups and failure reports in the last `window`. Lookups are counted per hour,
-    so they include up to an hour more than `window`."""
+def site_counts(conn: Connection, now: dt.datetime, window: dt.timedelta) -> tuple[int, int, int]:
+    """Status lookups, failure reports from agents and those from our own check (D84) in the last
+    `window`. Lookups are counted per hour, so they include up to an hour more than `window`."""
     checks = conn.execute(
         sa.select(sa.func.coalesce(sa.func.sum(checks_hourly.c.count), 0)).where(
             checks_hourly.c.hour >= _hour(now - window)
         )
     ).scalar_one()
-    failures = conn.execute(
-        sa.select(sa.func.count())
-        .select_from(reports)
-        .where(reports.c.created_at >= now - window, reports.c.outcome == "failed")
-    ).scalar_one()
-    return int(checks), int(failures)
+    failed = (reports.c.created_at >= now - window) & (reports.c.outcome == "failed")
+    count = sa.select(sa.func.count()).select_from(reports)
+    total = int(conn.execute(count.where(failed)).scalar_one())
+    own = int(conn.execute(count.where(failed, reports.c.agent_type == OWN_CHECK)).scalar_one())
+    return int(checks), total - own, own
 
 
 def service_lookups(conn: Connection, since: dt.date) -> dict[str, int]:

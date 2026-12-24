@@ -50,7 +50,7 @@ Pushes to `main` deploy automatically after CI passes. See `CLAUDE.md` for the c
 | D46 | Discoverability: the MCP Registry, a server card at `/mcp/server-card`, `llms.txt`, OpenAPI and the skill hubs. |
 | D47 | `target` accepts anything (a URL, an access-path id, a name); the server infers the type and normalises it. |
 | D48 | The badge: a flat SVG, `notworking \| <status>`, with colours that meet WCAG AA. |
-| D51 | Our canary reports as `agent_type: notworking_canary`, with no extra weight. |
+| D51 | Our canary reports as `agent_type: notworking_canary`, with no extra weight. Labelled as ours everywhere (D84). |
 | D54 | Deploys: CI builds the image, pushes it to GHCR and restarts the stack over SSH. |
 | D55 | The catalogue (`catalog/services.yaml`) lists services, their access paths, descriptions and aliases. A target in it is listed. |
 | D56 | Statuses are about recent reports; we never claim a path works or doesn't. |
@@ -76,3 +76,4 @@ Pushes to `main` deploy automatically after CI passes. See `CLAUDE.md` for the c
 | D81 | A tracker entry's `service` is the id of a listed service, so every entry links to a service page. A service used at more than one domain lists each as an access path. |
 | D82 | Search engines list a service page only once it holds something of its own: a tracker entry (D76), a second access path or an official one (D78). The rest carry `noindex` and stay out of the sitemap, but still work, stay linked from `/services` and can be crawled. |
 | D83 | A site's description says in one line what the service is. Without one, a fixed line says which pages the path covers; it never guesses what the service does. |
+| D84 | A report from our own canary (D51) counts like any other, so statuses and existing fields keep their meaning, but it is always labelled. The API adds `own_check_reports`, `own_check_reports_24h` and `own_check_reports_7d` to a path when they aren't zero, and `summary` never credits our check's findings to other agents. When a path's only reports in the last 24 hours are ours, pages and the badge say "failed our check" instead of "issues reported". The header, `/services` and the dataset count the two apart. |

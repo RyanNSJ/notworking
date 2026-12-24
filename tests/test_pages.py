@@ -76,7 +76,7 @@ def test_service_page(
     assert r.status_code == 200
     ids = re.findall(r'<div class="pid">(?:<a [^>]+>)?([^<]+?)(?:</a>)? <span', r.text)
     assert ids == sorted(ids) and len(ids) == 9  # alphabetical, every listed path
-    assert "Agents are reporting more problems with XYZ Booking than usual." in r.text
+    assert "Agents have reported problems with XYZ Booking recently." in r.text
     assert "No longer working as of 2026-09-01." in r.text
     assert "/v1/badge?target=xyz.com" in r.text
     assert client.get("/service/nope.example").status_code == 404
@@ -152,6 +152,7 @@ def test_dataset_csvs(
             "failure_reports": "5",
             "unique_failure_reporters": "5",
             "what_failed": "bot_block=5",
+            "own_check_reports": "0",
         }
     ]  # the unlisted target is not published
     transitions = list(csv.DictReader(io.StringIO(client.get("/dataset/transitions.csv").text)))
@@ -204,6 +205,65 @@ def test_services_lists_reported_first(
     assert rest == ["Example Org", "XYZ Booking"]
 
 
+def test_our_own_check_is_never_credited_to_agents(
+    client: TestClient, client_from: Callable[[str], TestClient], app: FastAPI, clock: FixedClock
+) -> None:
+    """D84: the canary's reports count, but every page says they're ours."""
+    canary = client_from("198.51.100.50")
+    canary.post("/v1/report", json={"target": "xyz.com", **FAIL, "agent_type": "notworking_canary"})
+    client_from("192.0.2.1").post("/v1/report", json={"target": "example.org", **FAIL})
+    jobs.tick(cast(AppState, app.state))
+
+    home = client.get("/").text
+    assert "reports from agents 1 &middot; failed our own check 1" in home
+    assert board_names(home) == ["Example Org", "XYZ Booking", "Other Net"]  # agents' reports first
+    assert "xyz.com &middot; bot_block &middot; our own check" in home
+    assert "example.org &middot; bot_block &middot; 1 in 24h" in home
+
+    services = client.get("/services").text
+    by_agents, ours = services.split('id="own-check"')
+    assert "Example Org" in by_agents and "XYZ Booking" not in by_agents
+    assert board_names(ours) == ["XYZ Booking"] and "failed our check" in ours
+
+    page = client.get("/service/xyz.com").text
+    main = page.split("<main>")[1]
+    assert "failed on xyz.com (bot_block) at 12:00 UTC on 08 Oct" in main
+    assert "No other agent has reported a problem with XYZ Booking" in main
+    assert "issues reported" not in main.replace("no reported issues", "")
+    assert "1 from our own check." in main
+    assert ">failed our check<" in client.get("/v1/badge", params={"target": "xyz.com"}).text
+    assert ">issues reported<" in client.get("/v1/badge", params={"target": "example.org"}).text
+
+    # One agent's report, and it's reported by agents again.
+    client_from("192.0.2.2").post("/v1/report", json={"target": "xyz.com", **FAIL})
+    main = client.get("/service/xyz.com").text.split("<main>")[1]
+    assert "Agents have reported problems with XYZ Booking recently." in main
+    assert "2 failure reports in the last 24 hours, 1 of them from" in main
+    assert ">issues reported<" in client.get("/v1/badge", params={"target": "xyz.com"}).text
+
+    clock.advance(dt.timedelta(days=1))
+    daily = csv.DictReader(io.StringIO(client.get("/dataset/daily.csv").text))
+    assert {r["path_id"]: (r["failure_reports"], r["own_check_reports"]) for r in daily} == {
+        "example.org": ("1", "0"),
+        "xyz.com": ("2", "1"),
+    }
+    changes = csv.DictReader(io.StringIO(client.get("/dataset/transitions.csv").text))
+    assert {r["path_id"]: r["own_check_24h"] for r in changes} == {
+        "example.org": "0",
+        "xyz.com": "1",
+    }
+
+
+def test_services_page_says_when_only_our_own_check_failed(
+    client: TestClient, client_from: Callable[[str], TestClient]
+) -> None:
+    body = {"target": "other.net", **FAIL, "agent_type": "notworking_canary"}
+    client_from("198.51.100.50").post("/v1/report", json=body)
+    html = client.get("/services").text
+    assert "No agent has reported a failure on a listed service in the last 24 hours." in html
+    assert "No other agent has reported this one in" in html
+
+
 def test_lookups_today_are_shown_as_context(client: TestClient) -> None:
     for _ in range(2):
         client.get("/v1/status", params={"target": "xyz.com"})
@@ -227,17 +287,18 @@ def test_header_counts_lookups_and_reports_over_rolling_windows(
         return html.split('class="counter">')[1].split("</p>")[0]
 
     assert counter() == (
-        "Last 24h: lookups 2 &middot; reports 1 &nbsp;|&nbsp; "
-        "Last 7 days: lookups 2 &middot; reports 1"
+        "Last 24h: lookups 2 &middot; reports from agents 1 &middot; failed our own check 0"
+        " &nbsp;|&nbsp; "
+        "Last 7 days: lookups 2 &middot; reports from agents 1 &middot; failed our own check 0"
     )
     clock.advance(dt.timedelta(hours=23, minutes=59))
-    assert "Last 24h: lookups 2 &middot; reports 1" in counter()
+    assert "Last 24h: lookups 2 &middot; reports from agents 1 " in counter()
     clock.advance(dt.timedelta(hours=2))  # past 24h, and past the lookups' hour
-    assert "Last 24h: lookups 0 &middot; reports 0" in counter()
-    assert "Last 7 days: lookups 2 &middot; reports 1" in counter()
+    assert "Last 24h: lookups 0 &middot; reports from agents 0 " in counter()
+    assert "Last 7 days: lookups 2 &middot; reports from agents 1 " in counter()
     clock.advance(dt.timedelta(days=8))
     jobs.tick(cast(AppState, app.state))
-    assert "Last 7 days: lookups 0 &middot; reports 0" in counter()
+    assert "Last 7 days: lookups 0 &middot; reports from agents 0 " in counter()
     with app.state.engine.connect() as conn:  # old hourly counts are pruned
         assert conn.execute(sa.select(sa.func.count()).select_from(checks_hourly)).scalar() == 0
 

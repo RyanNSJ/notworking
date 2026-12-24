@@ -35,7 +35,7 @@ msg="$msg the service's other known access paths, call the notworking check_stat
 msg="$msg You don't need to report it again."
 if [ -n "$ways" ]; then
   msg="$msg Official ways in that NotWorking lists for this service, published by the service"
-  msg="$msg itself and not tested by NotWorking: $ways The user decides whether to use one."
+  msg="$msg itself and not vetted by NotWorking: $ways The user decides whether to use one."
 fi
 printf '{"hookSpecificOutput":{"hookEventName":"PostToolUse","additionalContext":"%s"}}\n' \
   "$msg"
