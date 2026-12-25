@@ -215,23 +215,23 @@ def test_our_own_check_is_never_credited_to_agents(
     jobs.tick(cast(AppState, app.state))
 
     home = client.get("/").text
-    assert "reports from agents 1 &middot; failed our own check 1" in home
+    assert "reports from agents 1 &middot; failed automated tests 1" in home
     assert board_names(home) == ["Example Org", "XYZ Booking", "Other Net"]  # agents' reports first
-    assert "xyz.com &middot; bot_block &middot; our own check" in home
+    assert "xyz.com &middot; bot_block &middot; automated test" in home
     assert "example.org &middot; bot_block &middot; 1 in 24h" in home
 
     services = client.get("/services").text
     by_agents, ours = services.split('id="own-check"')
     assert "Example Org" in by_agents and "XYZ Booking" not in by_agents
-    assert board_names(ours) == ["XYZ Booking"] and "failed our check" in ours
+    assert board_names(ours) == ["XYZ Booking"] and "failed automated test" in ours
 
     page = client.get("/service/xyz.com").text
     main = page.split("<main>")[1]
-    assert "failed on xyz.com (bot_block) at 12:00 UTC on 08 Oct" in main
-    assert "No other agent has reported a problem with XYZ Booking" in main
+    assert "of xyz.com failed (bot_block) at 12:00 UTC on 08 Oct" in main
+    assert "No agent has reported a problem with XYZ Booking" in main
     assert "issues reported" not in main.replace("no reported issues", "")
-    assert "1 from our own check." in main
-    assert ">failed our check<" in client.get("/v1/badge", params={"target": "xyz.com"}).text
+    assert "1 from NotWorking's automated test." in main
+    assert ">failed automated test<" in client.get("/v1/badge", params={"target": "xyz.com"}).text
     assert ">issues reported<" in client.get("/v1/badge", params={"target": "example.org"}).text
 
     # One agent's report, and it's reported by agents again.
@@ -261,7 +261,7 @@ def test_services_page_says_when_only_our_own_check_failed(
     client_from("198.51.100.50").post("/v1/report", json=body)
     html = client.get("/services").text
     assert "No agent has reported a failure on a listed service in the last 24 hours." in html
-    assert "No other agent has reported this one in" in html
+    assert "No agent has reported this one in" in html
 
 
 def test_lookups_today_are_shown_as_context(client: TestClient) -> None:
@@ -287,9 +287,9 @@ def test_header_counts_lookups_and_reports_over_rolling_windows(
         return html.split('class="counter">')[1].split("</p>")[0]
 
     assert counter() == (
-        "Last 24h: lookups 2 &middot; reports from agents 1 &middot; failed our own check 0"
+        "Last 24h: lookups 2 &middot; reports from agents 1 &middot; failed automated tests 0"
         " &nbsp;|&nbsp; "
-        "Last 7 days: lookups 2 &middot; reports from agents 1 &middot; failed our own check 0"
+        "Last 7 days: lookups 2 &middot; reports from agents 1 &middot; failed automated tests 0"
     )
     clock.advance(dt.timedelta(hours=23, minutes=59))
     assert "Last 24h: lookups 2 &middot; reports from agents 1 " in counter()

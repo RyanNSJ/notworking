@@ -15,7 +15,7 @@ from agentdown.store import PathCounts
 
 NOTICE = (
     "NotWorking lists known access paths and recent failure reports, from agents and from its "
-    "own check. It does not vet or endorse them, or say whether they work."
+    "automated test. It does not vet or endorse them, or say whether they work."
 )
 PLEASE_REPORT = (
     "If one of these access paths failed for you, please report it so other agents know. "
@@ -139,7 +139,7 @@ def _own_check(counts: dict[str, PathCounts]) -> str:
         return ""
     at, pid = max(seen)
     what = ", ".join(counts[pid].own_check_what)
-    return f"NotWorking's own check failed on {pid} ({what}) at {_iso(at)}. "
+    return f"NotWorking's automated test of {pid} failed ({what}) at {_iso(at)}. "
 
 
 def summary(subject: str, counts: dict[str, PathCounts]) -> str:

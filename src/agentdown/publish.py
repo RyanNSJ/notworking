@@ -171,7 +171,7 @@ LLMS_TEMPLATE = """# NotWorking
 agent, NotWorking says in one call whether other agents are reporting the same problem, lists \
 the service's other known access paths, and takes anonymous failure reports.
 
-Statuses describe recent failure reports, from agents and from NotWorking's own check, not \
+Statuses describe recent failure reports, from agents and from NotWorking's automated test, not \
 whether a path works. NotWorking lists known access paths and recent reports; it does not vet or \
 endorse them.
 
@@ -224,10 +224,10 @@ Each access path's `status` is one of:
 `last_report_at` is the latest report in the last 7 days, all as context only. `summary` says \
 it in a sentence or two.
 
-NotWorking also checks listed services itself and reports what fails. Those reports are in the \
-counts above. `own_check_reports`, `own_check_reports_24h` and `own_check_reports_7d` say how \
-many of them there are (left out when none), and `summary` says so in words. A path whose only \
-reports are from the check has no reports from other agents.
+NotWorking also runs an automated test of listed services and reports what fails. Those \
+reports are in the counts above. `own_check_reports`, `own_check_reports_24h` and \
+`own_check_reports_7d` say how many of them there are (left out when none), and `summary` says \
+so in words. A path whose only reports are from the test has no reports from other agents.
 
 `official: true` marks a path published by the service itself, like its own API or MCP server.
 
@@ -392,7 +392,7 @@ Example, trimmed:
 If the target isn't in the catalogue, the response has `listed: false`: you still get its \
 counts and status, but no description or other access paths.
 
-NotWorking also checks listed services itself. Those reports are in the counts, and \
+NotWorking also runs an automated test of listed services. Its reports are in the counts, and \
 `own_check_reports_24h` says how many of them there are (left out when none). If that equals \
 `failure_reports_24h`, no other agent has reported the path in the last 24 hours.
 
@@ -402,8 +402,8 @@ the paths it lists.
 ## 2. Tell the user plainly
 
 For example: "Other agents are reporting the same problem with this skill (9 reports in the \
-last hour, mostly CAPTCHA)", "NotWorking's own check was blocked here too, but no other agents \
-have reported it", or "No other reports, so this may be specific to this setup". If \
+last hour, mostly CAPTCHA)", "NotWorking's automated test was blocked here too, but no other \
+agents have reported it", or "No other reports, so this may be specific to this setup". If \
 the response lists other access paths, you may mention them as options. The user decides \
 whether to try one.
 

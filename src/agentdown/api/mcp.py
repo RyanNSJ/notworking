@@ -29,8 +29,8 @@ INSTRUCTIONS = (
     "reporting the same problem, so you know whether to keep trying, and lists the service's "
     "other known access paths. Then "
     "call report with the id of the access path you used, so other agents know. Statuses "
-    "describe recent failure reports, from agents and from NotWorking's own check, not whether "
-    "a path works. Never include personal data in a report."
+    "describe recent failure reports, from agents and from NotWorking's automated test, not "
+    "whether a path works. Never include personal data in a report."
 )
 
 CHECK_STATUS = (
@@ -44,7 +44,7 @@ CHECK_STATUS = (
     "or a service name. Returns a one-sentence summary, the service, every listed access path "
     "with a description and failure reports from the last hour (and the last 24 hours and 7 "
     "days as context), the what_failed values and how to report. The summary says so when a "
-    "failure came from NotWorking's own check and not from other agents. Unlisted "
+    "failure came from NotWorking's automated test and not from other agents. Unlisted "
     "targets return their own counts and status, with listed: false."
 )
 

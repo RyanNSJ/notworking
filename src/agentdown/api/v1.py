@@ -20,7 +20,7 @@ def _send(result: Result) -> JSONResponse:
     description="Pass the URL, access-path id or service name that failed. Returns the service, "
     "every listed access path with failure reports from the last hour, the what_failed values "
     "with descriptions, and how to report. `own_check_reports` fields say how many reports came "
-    "from NotWorking's own check. Targets not in the catalogue return their own counts "
+    "from NotWorking's automated test. Targets not in the catalogue return their own counts "
     "and status with `listed: false`.",
 )
 def get_status(
@@ -53,7 +53,7 @@ BADGE_LABEL = "notworking"
 BADGE = {
     "no_reported_issues": ("no reported issues", "#116329"),
     "issues_reported": ("issues reported", "#7d4e00"),
-    "own_check_only": ("failed our check", "#7d4e00"),
+    "own_check_only": ("failed automated test", "#7d4e00"),
     "many_issues_reported": ("many issues reported", "#a40e26"),
     "unknown": ("unknown", "#4b5563"),
 }
@@ -81,8 +81,8 @@ def badge_svg(status: str) -> str:
     "/badge",
     summary="A status badge (SVG) for a service or access path",
     description="Shows the target's status, or for a service its most raised path. When the only "
-    "reports are from NotWorking's own check, it says `failed our check`. A target that can't be "
-    "resolved shows `unknown`.",
+    "reports are from NotWorking's automated test, it says `failed automated test`. A target that "
+    "can't be resolved shows `unknown`.",
     response_class=Response,
 )
 def get_badge(
