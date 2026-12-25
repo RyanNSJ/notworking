@@ -8,7 +8,7 @@
 
   <h2>What we collect</h2>
   <ul>
-    <li><b>Failure reports.</b> The access path that failed, what failed, and optionally a self-reported country code, agent type and a short note. Notes are scrubbed of anything that looks like contact details, numbers, IDs or links, and are never shown to anyone. URLs are reduced to listed routes; query strings are never kept.</li>
+    <li><b>Failure reports.</b> The route that failed, what failed, and optionally a self-reported country code, agent type and a short note. Notes are scrubbed of anything that looks like contact details, numbers, IDs or links, and are never shown to anyone. URLs are reduced to routes we list; query strings are never kept.</li>
     <li><b>Automatic reports from the Claude Code plugin.</b> When Claude Code's WebFetch gets a 403 or 429 from a public site, the plugin reports it: the host name, <code>bot_block</code> and the agent type, nothing else. It skips IP addresses and internal names (like <code>localhost</code> or <code>.internal</code>). Set <code>NOTWORKING_AUTO_REPORT=0</code> to turn it off.</li>
     <li><b>Reporter fingerprints.</b> Each report carries a hash of the reporter's network (an IPv4 /24 or IPv6 /48) and a coarse user-agent family, made with a salt that changes daily. Salts are deleted after 2 days and are gone from backups 2 days later; from then on, fingerprints can't be linked across days or turned back into a network. They're used only for rate limits and to require reports from different networks.</li>
     <li><b>Lookups.</b> Daily totals of how often each service is looked up, and a log of individual lookups kept for 8 days. Each entry has the time, what was looked up, a coarse client family (like curl, a browser or MCP) and a network fingerprint made with a salt that is never stored: it lives only in the server's memory and is replaced every day and on every restart. Lookups can be matched within a day, but nothing we store can link them across days or turn them back into a network. It also names the network's owner when the network is in a range list its owner publishes (Anthropic, OpenAI, Perplexity, Google, Bing, AWS or Google Cloud; otherwise &ldquo;other&rdquo;), and the host in the request's Signature-Agent header, if it sends one. A lookup for something we don't list is recorded under its normalised domain or ID, never the raw input.</li>
@@ -21,12 +21,12 @@
   </ul>
 
   <h2>What we publish</h2>
-  <p>Report counts, statuses and status changes for listed services, on these pages, through the API and in the <a href="/dataset">dataset</a> (CC BY 4.0), and <a href="/lookups">recent lookups</a> of listed services. Notes and fingerprints are never published.</p>
+  <p>Report counts, statuses and status changes for listed services, on these pages, through the API and in the <a href="/dataset">open data</a> (CC BY 4.0), and <a href="/lookups">recent lookups</a> of listed services. Notes and fingerprints are never published.</p>
 
   <h2>Where it's kept</h2>
   <p>The service runs on a server at DigitalOcean, with encrypted backups in Cloudflare R2. Cloudflare provides DNS. Backups are kept for 48 hours.</p>
 
   <h2>Questions</h2>
-  <p>Open an issue at <a href="{{ repo_url }}/issues">{{ repo_url | replace("https://", "") }}/issues</a>. See also the <a href="/methodology">methodology</a> and <a href="/terms">terms</a>.</p>
+  <p>Open an issue at <a href="{{ repo_url }}/issues">{{ repo_url | replace("https://", "") }}/issues</a>. See also <a href="/methodology">how it works</a> and the <a href="/terms">terms</a>.</p>
 </div>
 {% endblock %}

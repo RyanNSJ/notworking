@@ -131,7 +131,7 @@ def build_mcp(state: AppState) -> tuple[MCPServer, Starlette]:
             TargetType | None,  # pyright: ignore[reportInvalidTypeForm]
             Field(
                 description="Optional: site, route, mcp or skill. Use mcp for an MCP server "
-                "that isn't in the catalogue, since its name can look like a domain"
+                "that NotWorking doesn't list, since its name can look like a domain"
             ),
         ] = None,
         country: Annotated[

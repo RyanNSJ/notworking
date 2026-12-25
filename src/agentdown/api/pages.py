@@ -40,7 +40,7 @@ LOOKUPS_SHOWN = 100
 DATASETS = [
     (
         "Services blocking or restricting AI agents",
-        "News reports of websites and online services blocking or restricting AI bots and agents, "
+        "News of websites and online services blocking or restricting AI bots and agents, "
         "with the date, service, how, who is affected, sector, status and source links.",
         ("incidents.csv",),
     ),
@@ -56,6 +56,36 @@ DATASETS = [
 STATUS_LABEL = {NONE: "no reported issues", ISSUES: "issues reported", MANY: "many issues reported"}
 STATUS_CLASS = {NONE: "ok", ISSUES: "warn", MANY: "bad"}
 OWN_CHECK_LABEL = "failed automated test"  # issues reported, but only by our canary (D84)
+
+
+# What failed, in words for people. The API and the CSVs keep the values (D86).
+FAILURE_LABEL = {
+    "site_unreachable": "site unreachable",
+    "bot_block": "access blocked",
+    "robots_disallow": "site asks bots to stay out",
+    "captcha": "CAPTCHA",
+    "login_auth": "login failed",
+    "api_error": "API error",
+    "mcp_error": "MCP server error",
+    "skill_failed": "skill failed",
+    "payment": "payment failed or blocked",
+    "specific_page": "one page or step failed",
+    "other": "other failure",
+}
+
+
+def failure_label(value: str) -> str:
+    return FAILURE_LABEL.get(value, value)
+
+
+def route_kind(path: AccessPath) -> str:
+    """What a route is, in words for people: a `route` can be a subdomain or a page (D67)."""
+    if path.type == "route":
+        return "web page" if "/" in path.id else "website"
+    return {"site": "website", "mcp": "MCP server"}.get(path.type, path.type)
+
+
+templates.env.filters["failure"] = failure_label
 
 
 def _label(status: str, counts: Sequence[PathCounts]) -> str:
@@ -201,6 +231,8 @@ def _page(request: Request, name: str, **context: object) -> HTMLResponse:
             "repo_url": publish.REPO_URL,
             "cls": STATUS_CLASS,
             "strip": strip_svg,
+            "failure": failure_label,
+            "kind": route_kind,
             "site_description": publish.DESCRIPTION,
             "counter": _counter(state),
             **context,
@@ -328,7 +360,7 @@ def stack_svg(months: list[tuple[dt.date, Counter[str]]], *, height: int = 100) 
                 y -= h
         total = sum(counts.values())
         detail = ", ".join(f"{s} {counts[s]}" for s in SECTORS if counts[s])
-        tip = f"{month.strftime('%b %Y')}: {total} entr{'y' if total == 1 else 'ies'}"
+        tip = f"{month.strftime('%b %Y')}: {total} news item{'' if total == 1 else 's'}"
         tip += f" ({detail})" if detail else ""
         cols.append(
             f'<g><title>{escape(tip)}</title><rect class="hit" x="{i * bw:.1f}" y="0" '
@@ -336,7 +368,7 @@ def stack_svg(months: list[tuple[dt.date, Counter[str]]], *, height: int = 100) 
         )
     return Markup(
         f'<svg class="bars" viewBox="0 0 {width} {height}" preserveAspectRatio="none" '
-        f'role="img" aria-label="Entries per month by sector; the table below lists them">'
+        f'role="img" aria-label="News items per month by sector; the table below lists them">'
         f"{''.join(cols)}</svg>"
     )
 

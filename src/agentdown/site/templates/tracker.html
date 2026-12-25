@@ -1,6 +1,6 @@
 {% extends "base.html" %}
-{% block title %}Tracker: services blocking AI agents · NotWorking{% endblock %}
-{% block description %}A tracker of news reports of websites and services blocking or restricting AI bots and agents: robots.txt rules, bot walls, CAPTCHAs, terms of service, public statements and legal or regulatory action. {{ total }} entries.{% endblock %}
+{% block title %}Who blocks AI agents? A news tracker with sources · NotWorking{% endblock %}
+{% block description %}A tracker of news about websites and services blocking or restricting AI bots and agents: robots.txt rules, bot walls, CAPTCHAs, terms of service, public statements and legal or regulatory action. {{ total }} news items.{% endblock %}
 {% block style %}
 /* Sector colours: categorical slots 1-7 in SECTORS order, validated for light and dark. */
 :root { --s-shopping: #2a78d6; --s-finance: #eb6834; --s-news: #1baf7a; --s-travel: #eda100; --s-social: #e87ba4; --s-tech: #008300; --s-government: #6a4ce2; }
@@ -38,13 +38,13 @@
 {% endblock %}
 {% block main %}
 <div class="stack">
-  <h1>Tracker: services blocking AI agents</h1>
-  <p>News reports of websites and online services blocking or restricting AI bots and agents while still serving people, including stated positions, liability terms, customer-support channels and regulators' orders. Each entry says only what its sources report.</p>
+  <h1>Who blocks AI agents</h1>
+  <p>This tracker collects news of websites and online services blocking or restricting AI bots and agents while still serving people, including stated positions, liability terms, customer-support channels and regulators' orders. Each item says only what its sources report.</p>
   <p>Looking for your bank? See <a href="/banks-blocking-ai-agents">which banks block AI agents</a>.</p>
 </div>
 {% if chart %}
 <section aria-labelledby="chart-title">
-  <h2 id="chart-title">Entries per month by sector{% if chosen.how or chosen.who or chosen.sector %}, filtered{% endif %}</h2>
+  <h2 id="chart-title">News items per month by sector{% if chosen.how or chosen.who or chosen.sector %}, filtered{% endif %}</h2>
   {{ chart }}
   <div class="axis" aria-hidden="true"><span>{{ months[0][0].strftime("%b %Y") }}</span><span>{{ months[-1][0].strftime("%b %Y") }}</span></div>
   <nav class="legend" aria-label="Filter by sector">
@@ -59,7 +59,7 @@
   <div>Who: <a href="{{ link(who='') }}"{% if not chosen.who %} aria-current="page"{% endif %}>all</a>{% for k, (name, n) in whos.items() if n %} &middot; <a href="{{ link(who=k) }}"{% if chosen.who == k %} aria-current="page"{% endif %}>{{ name }} ({{ n }})</a>{% endfor %}</div>
 </nav>
 <section class="stack" aria-labelledby="list-title">
-  <h2 id="list-title">{{ incidents | length }} entr{{ "y" if incidents | length == 1 else "ies" }}, newest first</h2>
+  <h2 id="list-title">{{ incidents | length }} news item{{ "s" if incidents | length != 1 }}, newest first</h2>
   <div class="table-wrap">
   <table class="news">
     <thead><tr><th scope="col">Date</th><th scope="col">Service</th><th scope="col">What was reported</th><th scope="col">Sources</th></tr></thead>
@@ -72,7 +72,7 @@
         <td class="mono small">{% for s in x.sources %}<a href="{{ s }}" rel="nofollow noopener">{{ host(s) }}</a>{% if not loop.last %}<br>{% endif %}{% endfor %}</td>
       </tr>
     {% else %}
-      <tr><td colspan="4" class="muted">No entries match.</td></tr>
+      <tr><td colspan="4" class="muted">No news items match.</td></tr>
     {% endfor %}
     </tbody>
   </table>
@@ -81,7 +81,7 @@
 </section>
 <section class="cta" aria-labelledby="cta-title">
   <h2 id="cta-title">Why this matters for your agent</h2>
-  <p>When a service blocks agents, an agent that can't tell keeps retrying something it can't fix. With NotWorking installed, it checks in one call whether other agents report the same failure, sees the service's other known access paths, and reports it so the next agent knows.</p>
+  <p>When a service blocks agents, an agent that can't tell keeps retrying something it can't fix. With NotWorking installed, it checks in one call whether other agents report the same failure, sees other known routes to the service, and reports it so the next agent knows.</p>
   <p><a href="/">Install NotWorking</a> for Claude Code, Codex, Gemini CLI and other agents, or connect any MCP client to <code>{{ public_url }}/mcp</code>.</p>
 </section>
 {% endblock %}

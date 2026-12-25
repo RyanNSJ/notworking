@@ -45,7 +45,7 @@
   {% endif %}
   <h2>{{ "All other services" if rows else "All services" }}, A to Z</h2>
   <ul class="az">
-    {% for s in rest %}<li><a href="/service/{{ s.id }}">{{ s.name }}</a>{% if s.paths | length > 1 %} <span class="more">· {{ s.paths | length }} paths</span>{% endif %}</li>
+    {% for s in rest %}<li><a href="/service/{{ s.id }}">{{ s.name }}</a>{% if s.paths | length > 1 %} <span class="more">· {{ s.paths | length }} routes</span>{% endif %}</li>
     {% endfor %}
   </ul>
 {% endif %}

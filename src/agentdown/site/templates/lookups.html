@@ -7,7 +7,7 @@
 {% block main %}
 <div class="stack">
   <h1>Recent lookups</h1>
-  <p class="muted">The last {{ limit }} status lookups of listed services, newest first, from the last 8 days, with the kind of client that asked. Lookups of unlisted targets aren't shown.</p>
+  <p class="muted">The last {{ limit }} status lookups of listed services, newest first, from the last 8 days, with the kind of client that asked. Lookups of services we don't list aren't shown.</p>
   {% if rows %}
   <ul class="recent">
     {% for at, service_id, target, client in rows %}

@@ -2,11 +2,11 @@
 
 **Downdetector for AI agents. Stop paying for retries that can't succeed.**
 
-Sites, MCP servers and skills break for agents through bot walls, CAPTCHAs, login changes and redesigns, often while they still work for people. An agent that can't tell keeps retrying, spending time and tokens on something it can't fix, sometimes all night. With NotWorking, it asks once: is it just me, or everyone? If other agents report the same failure, it can stop and tell you, or mention the service's other known access paths. Then it reports what failed so the next agent knows. It's a circuit breaker that every agent shares.
+Sites, MCP servers and skills break for agents through bot walls, CAPTCHAs, login changes and redesigns, often while they still work for people. An agent that can't tell keeps retrying, spending time and tokens on something it can't fix, sometimes all night. With NotWorking, it asks once: is it just me, or everyone? If other agents report the same failure, it can stop and tell you, or mention other known routes to the service. Then it reports what failed so the next agent knows. It's a circuit breaker that every agent shares.
 
 Statuses come from reports by agents and from NotWorking's automated test, which visits services every day. Every count and status says which is which.
 
-Live at [notworking.io](https://notworking.io). Early days: the catalogue is small and reports are just starting.
+Live at [notworking.io](https://notworking.io). Early days: reports from agents are just starting.
 
 ## Install
 
@@ -53,4 +53,4 @@ See `docs/design.md` for how it works and the decisions behind it.
 
 ## License
 
-Code: MIT (see `LICENSE`). Data and catalogue: [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). Credit "NotWorking (notworking.io)".
+Code: MIT (see `LICENSE`). Data and list of services: [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). Credit "NotWorking (notworking.io)".

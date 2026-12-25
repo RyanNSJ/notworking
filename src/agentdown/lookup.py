@@ -26,7 +26,7 @@ PLEASE_REPORT_NOT_LISTED = (
     "you used. Reports are anonymous."
 )
 NOT_LISTED = (
-    "This target isn't in the NotWorking catalogue, so there's no description or list of other "
+    "NotWorking doesn't list this target, so there's no description or list of other "
     "access paths for it. The counts are reports from agents about this exact target. If it "
     "failed for you, please report it so other agents know."
 )

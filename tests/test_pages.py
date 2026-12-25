@@ -51,7 +51,7 @@ def test_board_ranks_raised_then_looked_up(
     html = client.get("/").text
     # Raised first, most reported first (one report raises Example Org); then by lookups.
     assert board_names(html) == ["XYZ Booking", "Example Org", "Other Net"]
-    assert "xyz.com &middot; bot_block &middot; 5 in 24h" in html
+    assert "xyz.com &middot; access blocked &middot; 5 in 24h" in html
     assert 'class="bar-hot"' in html  # reports are coloured while raised
 
 
@@ -189,7 +189,7 @@ def test_home_has_search_and_recent_reports(
     client_from("192.0.2.2").post("/v1/report", json={"target": "not-listed.com", **FAIL})
     recent = client.get("/").text.split('class="recent"')[1].split("</ul>")[0]
     assert "08 Oct 12:00 UTC" in recent and ">Example Org</a>" in recent
-    assert "example.org &middot; bot_block &middot; 1 in 24h" in recent
+    assert "example.org &middot; access blocked &middot; 1 in 24h" in recent
     assert "not-listed.com" not in client.get("/").text  # unlisted targets never appear
     clock.advance(dt.timedelta(hours=25))
     assert "No failure reports on listed services" in client.get("/").text
@@ -217,8 +217,8 @@ def test_our_own_check_is_never_credited_to_agents(
     home = client.get("/").text
     assert "reports from agents 1 &middot; failed automated tests 1" in home
     assert board_names(home) == ["Example Org", "XYZ Booking", "Other Net"]  # agents' reports first
-    assert "xyz.com &middot; bot_block &middot; automated test" in home
-    assert "example.org &middot; bot_block &middot; 1 in 24h" in home
+    assert "xyz.com &middot; access blocked &middot; automated test" in home
+    assert "example.org &middot; access blocked &middot; 1 in 24h" in home
 
     services = client.get("/services").text
     by_agents, ours = services.split('id="own-check"')
@@ -227,7 +227,7 @@ def test_our_own_check_is_never_credited_to_agents(
 
     page = client.get("/service/xyz.com").text
     main = page.split("<main>")[1]
-    assert "of xyz.com failed (bot_block) at 12:00 UTC on 08 Oct" in main
+    assert "of xyz.com failed (access blocked) at 12:00 UTC on 08 Oct" in main
     assert "No agent has reported a problem with XYZ Booking" in main
     assert "issues reported" not in main.replace("no reported issues", "")
     assert "1 from NotWorking's automated test." in main
@@ -408,8 +408,8 @@ def test_lookups_page_lists_listed_lookups_newest_first(
 
 def test_tracker_lists_incidents_newest_first_and_filters(client: TestClient) -> None:
     html = client.get("/tracker").text
-    assert "3 entries, newest first" in html and "as last reported" not in html
-    assert 'class="s-shopping"' in html and "Sep 2026: 1 entry (shopping 1)" in html
+    assert "3 news items, newest first" in html and "as last reported" not in html
+    assert 'class="s-shopping"' in html and "Sep 2026: 1 news item (shopping 1)" in html
     assert html.index("2026-09-15") < html.index("2026-08-01")
     assert '<a href="/service/xyz.com">xyz.com</a>' in html  # listed services link
     assert 'href="/service/unlisted.example"' not in html
@@ -418,10 +418,10 @@ def test_tracker_lists_incidents_newest_first_and_filters(client: TestClient) ->
     )
     assert ">news.example</a>" in html and "reversed" in html
     filtered = client.get("/tracker", params={"how": "terms", "who": "bogus"}).text
-    assert "1 entry, newest first" in filtered and "ban AI agents" in filtered
+    assert "1 news item, newest first" in filtered and "ban AI agents" in filtered
     assert "blocked AI crawlers" not in filtered
     by_sector = client.get("/tracker", params={"sector": "news", "how": "robots_txt"}).text
-    assert "1 entry, newest first" in by_sector and "blocked AI crawlers" in by_sector
+    assert "1 news item, newest first" in by_sector and "blocked AI crawlers" in by_sector
     assert 'href="/tracker?how=robots_txt&amp;sector=tech"' in by_sector  # filters combine
 
 
@@ -460,7 +460,7 @@ def test_service_page_marks_reversed_and_folds_older_incidents(
     html = client.get("/service/example.org").text
     shown, folded = html.split('id="news-title"')[1].split("<details>")
     assert [f"Report number {n}" in shown for n in range(1, 6)] == [False, False, True, True, True]
-    assert "2 earlier reports" in folded and "Report number 1" in folded
+    assert "2 earlier news items" in folded and "Report number 1" in folded
     assert shown.count("later reversed") == 1 and "later reversed" not in folded
     assert 'content="Report number 5 (1 May 2026, later reversed).' in html
 

@@ -149,7 +149,7 @@ def _view(
         404,
         {
             "error": "not_found",
-            "message": "Nothing in the catalogue matches that. Try the URL you used, or an "
+            "message": "Nothing NotWorking lists matches that. Try the URL you used, or an "
             "access-path id like clawhub:<owner>/<slug> or io.github.<owner>/<server>.",
             "detail": res.reason,
         },

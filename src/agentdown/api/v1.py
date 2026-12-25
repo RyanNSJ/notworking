@@ -20,8 +20,8 @@ def _send(result: Result) -> JSONResponse:
     description="Pass the URL, access-path id or service name that failed. Returns the service, "
     "every listed access path with failure reports from the last hour, the what_failed values "
     "with descriptions, and how to report. `own_check_reports` fields say how many reports came "
-    "from NotWorking's automated test. Targets not in the catalogue return their own counts "
-    "and status with `listed: false`.",
+    "from NotWorking's automated test. Targets NotWorking doesn't list return their own "
+    "counts and status with `listed: false`.",
 )
 def get_status(
     request: Request,

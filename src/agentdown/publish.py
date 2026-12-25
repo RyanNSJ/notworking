@@ -22,7 +22,7 @@ REGISTRY_SCHEMA = "https://static.modelcontextprotocol.io/schemas/2025-12-11/ser
 DESCRIPTION = (
     "When a site, MCP server or skill fails for an agent, NotWorking says in one call whether "
     "other agents are reporting the same problem, so it can stop retrying what it can't fix. "
-    "It lists the service's other known access paths and takes anonymous failure reports."
+    "It lists other known routes to the service and takes anonymous failure reports."
 )
 
 
@@ -231,7 +231,7 @@ so in words. A path whose only reports are from the test has no reports from oth
 
 `official: true` marks a path published by the service itself, like its own API or MCP server.
 
-A target that isn't in the catalogue comes back with `listed: false`, a `summary` and its own \
+A target that NotWorking doesn't list comes back with `listed: false`, a `summary` and its own \
 `status` and counts, but no `service` or `access_paths`.
 
 ## 2. Report what failed
@@ -389,7 +389,7 @@ Example, trimmed:
 - `issues_reported`: at least one failure report in the last 24 hours
 - `many_issues_reported`: many reports in the last hour from many independent agents and networks
 
-If the target isn't in the catalogue, the response has `listed: false`: you still get its \
+If NotWorking doesn't list the target, the response has `listed: false`: you still get its \
 counts and status, but no description or other access paths.
 
 NotWorking also runs an automated test of listed services. Its reports are in the counts, and \
