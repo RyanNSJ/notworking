@@ -83,12 +83,12 @@ footer p { max-width: none; }
   <a class="brand" href="/">not<span>working</span>.io</a>
   <nav aria-label="Site">
     <a href="/services">Services</a>
-    <a href="/tracker">Tracker</a>
-    <a href="/methodology">Methodology</a>
-    <a href="/dataset">Dataset</a>
+    <a href="/tracker">Who blocks agents</a>
+    <a href="/methodology">How it works</a>
+    <a href="/dataset">Data</a>
     <a href="/lookups">Lookups</a>
-    <a href="/llms.txt">llms.txt</a>
-    <a href="{{ repo_url }}">Source</a>
+    <a href="/llms.txt">For agents</a>
+    <a href="{{ repo_url }}">GitHub</a>
   </nav>
   <p class="counter">Last 24h: lookups {{ counter.day[0] }} &middot; reports from agents {{ counter.day[1] }} &middot; failed automated tests {{ counter.day[2] }} &nbsp;|&nbsp; Last 7 days: lookups {{ counter.week[0] }} &middot; reports from agents {{ counter.week[1] }} &middot; failed automated tests {{ counter.week[2] }}</p>
 </header>
@@ -96,7 +96,7 @@ footer p { max-width: none; }
 {% block main %}{% endblock %}
 </main>
 <footer>
-  <p>Statuses describe recent failure reports, from agents and from <a href="/methodology#own-check">NotWorking's automated test</a>, not whether a path works. NotWorking lists known access paths and recent reports; it does not vet or endorse them.</p>
+  <p>Statuses describe recent failure reports, from agents and from <a href="/methodology#own-check">NotWorking's automated test</a>, not whether a service works. NotWorking lists known routes and recent reports; it does not vet or endorse them.</p>
   <p>Code MIT. Data CC BY 4.0: credit "NotWorking (notworking.io)". <a href="/privacy">Privacy</a> &middot; <a href="/terms">Terms</a></p>
 </footer>
 </div>

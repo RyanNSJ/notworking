@@ -1,5 +1,5 @@
-name: Tracker entry
-description: A news report of a service blocking or restricting AI bots or agents, or a correction to an entry
+name: News item for the tracker
+description: News of a service blocking or restricting AI bots or agents, or a correction to an item
 title: "Tracker: "
 labels: [tracker]
 body:

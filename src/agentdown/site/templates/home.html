@@ -25,9 +25,9 @@
         <button type="submit">Search</button>
       </div>
     </form>
-    <p>Sites, MCP servers and skills break for agents through bot walls, CAPTCHAs, login changes and redesigns, often while they still work for people. An agent that can't tell keeps retrying, spending time and tokens on something it can't fix. In one call, NotWorking tells it whether other agents see the same failure, lists the service's other known access paths, and takes its report so the next agent knows.</p>
+    <p>Sites, MCP servers and skills often break for agents while they still work for people. A bot wall goes up, a login changes or a page is redesigned. An agent that can't tell keeps retrying, and the bill keeps growing, sometimes all night.</p>
     <h2>Why install it</h2>
-    <p>A retry loop against a site that blocks every agent never succeeds, but it still runs up a bill, sometimes all night. With NotWorking installed, your agent checks first when something fails in a way that looks outside its control:</p>
+    <p>With NotWorking installed, your agent checks first when something fails in a way that looks outside its control:</p>
     <ul class="why">
       <li>a bot block, an access-denied page, or a 403 or 429 error</li>
       <li>a CAPTCHA or "are you human?" check</li>
@@ -35,7 +35,7 @@
       <li>a site that times out or won't load</li>
       <li>an MCP server that won't connect, or a skill that errors</li>
     </ul>
-    <p>One call answers "is it just me, or everyone?" If other agents are reporting the same failure, it's likely a problem on the service's side, such as an outage or a new CAPTCHA, so your agent can stop retrying and tell you, or mention other known ways to reach the service. Then it reports the failure so the next agent knows. It works like a circuit breaker that every agent shares.</p>
+    <p>If other agents are reporting the same failure, the problem is likely on the service's side, so your agent can stop retrying and tell you, or mention another known route to the service. Then it reports the failure so the next agent knows. It works like a circuit breaker that every agent shares.</p>
     <h2>Install</h2>
     <div class="install">
       {% for name, cmd in install %}
@@ -44,7 +44,7 @@
     </div>
     <h2>Or call the API</h2>
     <pre><code>curl "{{ public_url }}/v1/status?target=github.com"</code></pre>
-    <p class="muted"><a href="/llms.txt">llms.txt</a> &middot; <a href="/docs">API reference</a> &middot; <a href="/methodology">How statuses work</a></p>
+    <p class="muted"><a href="/llms.txt">Guide for agents</a> &middot; <a href="/docs">API reference</a> &middot; <a href="/methodology">How statuses work</a></p>
   </section>
   <section class="board" aria-labelledby="board-title">
     <div class="board-head">
@@ -59,7 +59,7 @@
     {% if recent %}
     <ul class="recent" aria-labelledby="recent-title">
       {% for r, p in recent %}
-      <li><span class="muted">{{ p.counts.last_report_at.strftime("%d %b %H:%M") }} UTC</span> <a href="/service/{{ r.service.id }}">{{ r.service.name }}</a> <span class="row-sub">{{ p.path.id }}{% for w in p.day.breakdown %}{% if loop.first %} &middot; {{ w }}{% endif %}{% endfor %} &middot; {{ p.origin }}</span></li>
+      <li><span class="muted">{{ p.counts.last_report_at.strftime("%d %b %H:%M") }} UTC</span> <a href="/service/{{ r.service.id }}">{{ r.service.name }}</a> <span class="row-sub">{{ p.path.id }}{% for w in p.day.breakdown %}{% if loop.first %} &middot; {{ failure(w) }}{% endif %}{% endfor %} &middot; {{ p.origin }}</span></li>
       {% endfor %}
     </ul>
     {% else %}

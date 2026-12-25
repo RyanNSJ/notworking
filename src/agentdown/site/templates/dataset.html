@@ -1,14 +1,14 @@
 {% extends "base.html" %}
-{% block title %}Dataset · NotWorking{% endblock %}
-{% block description %}Open data from NotWorking: daily report counts and status changes for every listed access path. CC BY 4.0.{% endblock %}
+{% block title %}Data · NotWorking{% endblock %}
+{% block description %}Open data from NotWorking: daily report counts and status changes for every route on our list. CC BY 4.0.{% endblock %}
 {% block structured %}<script type="application/ld+json">{{ datasets | tojson }}</script>{% endblock %}
 {% block main %}
 <div class="prose">
-  <h1>Dataset</h1>
-  <p>Daily aggregates for every listed access path, plus every status change with the numbers behind it. Completed UTC days only, so the files change once a day. Unlisted targets and report notes are never included.</p>
+  <h1>Data</h1>
+  <p>Daily totals for every route on our list, plus every status change with the numbers behind it. Completed UTC days only, so the files change once a day. Services we don't list and report notes are never included.</p>
 
   <h2><a href="/dataset/daily.csv">daily.csv</a></h2>
-  <p>One row per listed path per day with any reports.</p>
+  <p>One row per route per day with any reports.</p>
   <ul>
     <li><code>date</code>: the UTC day.</li>
     <li><code>service_ids</code>, <code>path_type</code>, <code>path_id</code>: what was reported.</li>
@@ -23,21 +23,21 @@
   <ul>
     <li><code>time</code>, <code>path_type</code>, <code>path_id</code>, <code>from_status</code>, <code>to_status</code>.</li>
     <li><code>n</code>: distinct reporters in the hour; <code>reports</code>: failure reports in the hour.</li>
-    <li><code>baseline</code>: the path's usual level; <code>p</code>: the chance of that many by chance.</li>
+    <li><code>baseline</code>: the route's usual level; <code>p</code>: the chance of that many by chance.</li>
     <li><code>prefixes</code>, <code>agent_types</code>, <code>top_prefix_share</code>: the diversity inputs.</li>
     <li><code>reports_24h</code>: failure reports in the last 24 hours; <code>own_check_24h</code>: how many came from the automated test (recorded from 24 Dec 2026).</li>
   </ul>
-  <p>See the <a href="/methodology">methodology</a> for how these are computed.</p>
+  <p>See <a href="/methodology">how it works</a> for how these are computed.</p>
 
   <h2><a href="/dataset/incidents.csv">incidents.csv</a></h2>
-  <p>The <a href="/tracker">tracker</a>'s news reports of services blocking or restricting AI bots or agents, newest first.</p>
+  <p>The <a href="/tracker">tracker</a>'s news items about services blocking or restricting AI bots or agents, newest first.</p>
   <ul>
     <li><code>date</code>, <code>service</code>, <code>title</code>: when, who and what was reported.</li>
     <li><code>how</code>: <code>robots_txt</code>, <code>bot_wall</code>, <code>captcha</code>, <code>login_wall</code>, <code>terms</code>, <code>legal</code> (legal or regulatory action), <code>api</code> or <code>statement</code> (a public statement or position).</li>
     <li><code>who</code>: <code>ai_crawlers</code>, <code>ai_search</code>, <code>user_agents</code> or <code>all_automation</code>.</li>
     <li><code>sector</code>: <code>shopping</code>, <code>finance</code>, <code>news</code>, <code>travel</code>, <code>social</code>, <code>tech</code> or <code>government</code>.</li>
     <li><code>status</code>: <code>ongoing</code> or <code>reversed</code>, as last reported; <code>sources</code>: URLs separated by <code>;</code>.</li>
-    <li><code>stance</code>: for finance entries, the position on agents: <code>blocks</code>, <code>reported_block</code>, <code>bars</code>, <code>bars_logins</code>, <code>limits</code>, <code>warns</code>, <code>calls</code>, <code>allows</code> or <code>other</code>.</li>
+    <li><code>stance</code>: for finance items, the position on agents: <code>blocks</code>, <code>reported_block</code>, <code>bars</code>, <code>bars_logins</code>, <code>limits</code>, <code>warns</code>, <code>calls</code>, <code>allows</code> or <code>other</code>.</li>
   </ul>
 
   <h2>Licence</h2>

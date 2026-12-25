@@ -54,7 +54,7 @@ Pass the URL or id you used, for example `https://www.example.com/booking/123`, 
 - `issues_reported`: at least one failure report in the last 24 hours
 - `many_issues_reported`: many reports in the last hour from many independent agents and networks
 
-If the target isn't in the catalogue, the response has `listed: false`: you still get its counts and status, but no description or other access paths.
+If NotWorking doesn't list the target, the response has `listed: false`: you still get its counts and status, but no description or other access paths.
 
 NotWorking also runs an automated test of listed services. Its reports are in the counts, and `own_check_reports_24h` says how many of them there are (left out when none). If that equals `failure_reports_24h`, no other agent has reported the path in the last 24 hours.
 
