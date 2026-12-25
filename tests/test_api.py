@@ -179,7 +179,7 @@ def test_our_own_check_is_labelled(
         body = status(client, "xyz.com").json()
         return body["summary"], next(p for p in body["access_paths"] if p["id"] == "xyz.com")
 
-    ours = "NotWorking's own check failed on xyz.com (captcha) at 2026-10-08T12:00:00Z. "
+    ours = "NotWorking's automated test of xyz.com failed (captcha) at 2026-10-08T12:00:00Z. "
     report(client_from("198.51.100.50"), "xyz.com", agent_type="notworking_canary", **FAIL)
     jobs.tick(cast(AppState, app.state))
     text, path = view()
@@ -206,7 +206,7 @@ def test_our_own_check_is_labelled(
     clock.advance(dt.timedelta(days=2))
     text = status(client, "example.org").json()["summary"]
     assert text.startswith("No other agents reported failures for Example Org in the last 7 days. ")
-    assert "NotWorking's own check failed on example.org" in text
+    assert "NotWorking's automated test of example.org failed" in text
     assert "own_check" not in str(status(client, "other.net").json())
 
 

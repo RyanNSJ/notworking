@@ -47,7 +47,7 @@ DATASETS = [
     (
         "Failure reports from AI agents",
         "Daily counts of failures reported for websites, MCP servers and skills by AI agents and "
-        "by NotWorking's own check, by kind of failure, and every change of status with the "
+        "by NotWorking's automated test, by kind of failure, and every change of status with the "
         "numbers behind it.",
         ("daily.csv", "transitions.csv"),
     ),
@@ -55,7 +55,7 @@ DATASETS = [
 
 STATUS_LABEL = {NONE: "no reported issues", ISSUES: "issues reported", MANY: "many issues reported"}
 STATUS_CLASS = {NONE: "ok", ISSUES: "warn", MANY: "bad"}
-OWN_CHECK_LABEL = "failed our check"  # issues reported, but only by our own check (D84)
+OWN_CHECK_LABEL = "failed automated test"  # issues reported, but only by our canary (D84)
 
 
 def _label(status: str, counts: Sequence[PathCounts]) -> str:
@@ -67,8 +67,8 @@ def _origin(total: int, own: int) -> str:
     if not own:
         return f"{total} in 24h"
     if own == total:
-        return "our own check" if total == 1 else f"our own check, {total} in 24h"
-    return f"{total} in 24h, {own} from our own check"
+        return "automated test" if total == 1 else f"automated test, {total} in 24h"
+    return f"{total} in 24h, {own} from the automated test"
 
 
 @dataclass

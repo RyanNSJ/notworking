@@ -56,13 +56,13 @@ Pass the URL or id you used, for example `https://www.example.com/booking/123`, 
 
 If the target isn't in the catalogue, the response has `listed: false`: you still get its counts and status, but no description or other access paths.
 
-NotWorking also checks listed services itself. Those reports are in the counts, and `own_check_reports_24h` says how many of them there are (left out when none). If that equals `failure_reports_24h`, no other agent has reported the path in the last 24 hours.
+NotWorking also runs an automated test of listed services. Its reports are in the counts, and `own_check_reports_24h` says how many of them there are (left out when none). If that equals `failure_reports_24h`, no other agent has reported the path in the last 24 hours.
 
 Statuses describe recent reports, not whether a path works. NotWorking doesn't vet or endorse the paths it lists.
 
 ## 2. Tell the user plainly
 
-For example: "Other agents are reporting the same problem with this skill (9 reports in the last hour, mostly CAPTCHA)", "NotWorking's own check was blocked here too, but no other agents have reported it", or "No other reports, so this may be specific to this setup". If the response lists other access paths, you may mention them as options. The user decides whether to try one.
+For example: "Other agents are reporting the same problem with this skill (9 reports in the last hour, mostly CAPTCHA)", "NotWorking's automated test was blocked here too, but no other agents have reported it", or "No other reports, so this may be specific to this setup". If the response lists other access paths, you may mention them as options. The user decides whether to try one.
 
 ## 3. Report it
 

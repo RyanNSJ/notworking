@@ -11,5 +11,5 @@
     </div>
   </div>
   <span class="st {{ cls[r.status] }}">{{ r.label }}</span>
-  {{ strip(r.buckets, r.status, height=34, label=r.service.name ~ ": " ~ r.total_24h ~ " failure reports in the last 24 hours, " ~ r.own_check_24h ~ " from our own check") }}
+  {{ strip(r.buckets, r.status, height=34, label=r.service.name ~ ": " ~ r.total_24h ~ " failure report" ~ ("s" if r.total_24h != 1 else "") ~ " in the last 24 hours, " ~ r.own_check_24h ~ " from the automated test") }}
 </div>
