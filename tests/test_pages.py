@@ -280,6 +280,37 @@ def test_service_page_shows_the_error_our_own_check_got(
     assert "error-title" not in client.get("/service/other.net").text
 
 
+def test_claude_code_403_guide_gives_recent_examples_from_our_own_check(
+    client: TestClient, client_from: Callable[[str], TestClient], clock: FixedClock
+) -> None:
+    html = client.get("/claude-code-403").text
+    assert "API Error: 403 Request not allowed" in html and 'id="examples"' not in html
+    assert f'curl "{PUBLIC_URL}/v1/status?target=example.com"' in html
+    assert "claude plugin install notworking" in html
+    assert 'href="/claude-code-403"' in client.get("/service/other.net").text
+
+    own = {**FAIL, "agent_type": "notworking_canary"}
+    for i, (target, seen) in enumerate(
+        {
+            "other.net": {"http_status": 403, "error": "cloudflare_block"},
+            "xyz.com": {"http_status": 503},
+            "not-listed.example": {"http_status": 403},
+        }.items()
+    ):
+        client_from(f"198.51.{100 + i}.1").post(
+            "/v1/report", json={"target": target, **own, **seen}
+        )
+    client_from("192.0.2.1").post(
+        "/v1/report", json={"target": "example.org", **FAIL, "http_status": 403}
+    )
+    examples = client.get("/claude-code-403").text.split('id="examples"')[1]
+    assert "got a 403 or 429 from 1 route on our list" in examples
+    assert ">Other Net</a>: HTTP 403 Forbidden, Cloudflare block page" in examples
+    assert not any(x in examples for x in ("XYZ Booking", "not-listed", "Example Org"))
+    clock.advance(dt.timedelta(days=8))
+    assert 'id="examples"' not in client.get("/claude-code-403").text
+
+
 def test_services_page_says_when_only_our_own_check_failed(
     client: TestClient, client_from: Callable[[str], TestClient]
 ) -> None:
@@ -335,7 +366,7 @@ def test_robots_and_sitemap_for_search_engines(client: TestClient) -> None:
     sitemap = client.get("/sitemap.xml")
     assert sitemap.headers["content-type"].startswith("application/xml")
     assert f"<loc>{PUBLIC_URL}/service/xyz.com</loc>" in sitemap.text
-    assert sitemap.text.count("<url>") == 8 + 3  # the fixed pages plus one per service
+    assert sitemap.text.count("<url>") == 9 + 3  # the fixed pages plus one per service
 
 
 def test_every_service_page_is_open_to_search_engines(client: TestClient, app: FastAPI) -> None:

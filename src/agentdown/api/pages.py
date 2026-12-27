@@ -516,6 +516,25 @@ def banks(request: Request) -> HTMLResponse:
     )
 
 
+@router.api_route("/claude-code-403", methods=["GET", "HEAD"])
+def claude_code_403(request: Request) -> HTMLResponse:
+    """A guide to Claude Code's 403 errors, with what our own check got lately (D88)."""
+    state: AppState = request.app.state
+    with state.engine.connect() as conn:
+        refused = store.own_check_refusals(conn, state.clock.now() - store.WEEK)
+    services = {p.id: s for s in state.catalog.services for p in s.paths}
+    found = [(services[e.path_id], e) for e in refused if e.path_id in services]
+    return _page(
+        request,
+        "claude_code_403.html",
+        examples=found[:RECENT_SIZE],
+        total=len(found),
+        error_text=error_text,
+        install=dict(publish.install_commands(state.settings.public_url))["Claude Code"],
+        day=_day,
+    )
+
+
 @router.api_route("/tracker.xml", methods=["GET", "HEAD"])
 def tracker_feed(request: Request) -> Response:
     """Atom feed of the tracker, newest first."""
@@ -612,8 +631,8 @@ def sitemap(request: Request) -> Response:
     state: AppState = request.app.state
     url = state.settings.public_url
     pages = [
-        "/", "/services", "/tracker", "/banks-blocking-ai-agents", "/methodology", "/dataset",
-        "/privacy", "/terms",
+        "/", "/services", "/tracker", "/banks-blocking-ai-agents", "/claude-code-403",
+        "/methodology", "/dataset", "/privacy", "/terms",
     ]  # fmt: skip
     pages += [f"/service/{s.id}" for s in state.catalog.services]  # every one (D82)
     body = "".join(f"<url><loc>{escape(url + p)}</loc></url>" for p in pages)

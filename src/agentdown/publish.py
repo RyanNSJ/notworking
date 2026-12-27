@@ -273,6 +273,8 @@ A 422 lists the valid values: fix the request and send it once more.
 
 - [MCP server]({base_url}/mcp): streamable HTTP, no sign-in, tools `check_status` and \
 `report` with the same fields.
+- [Claude Code 403 errors]({base_url}/claude-code-403): what each one means, and who refused \
+the request.
 - [Server card]({base_url}/mcp/server-card) · [OpenAPI]({base_url}/openapi.json)
 - [Plugins and the skill]({base_url}/): Claude Code, Codex, Copilot CLI, Gemini CLI, pi, \
 ClawHub and `npx skills add {repo}`.

@@ -1,0 +1,63 @@
+{% extends "base.html" %}
+{% block title %}Claude Code 403 errors: what each one means and what to do · NotWorking{% endblock %}
+{% block description %}A 403 in Claude Code can come from the website, your network, a cloud session's settings or Anthropic. How to tell which from the message, and what to do about each.{% endblock %}
+{% block style %}
+.msgs { list-style: none; margin: 0; padding: 0; border-top: 1px solid var(--line); }
+.msgs li { padding: .8rem 0; border-bottom: 1px solid var(--line); display: grid; grid-template-columns: minmax(0, 1fr); gap: .3rem; }
+.msgs code, .prose li code { overflow-wrap: anywhere; }
+.src { font: .75rem/1.6 var(--mono); color: var(--muted); }
+{% endblock %}
+{% macro msg(who, texts, sources) %}
+    <li>
+      <p>{% for t in texts %}<code>{{ t }}</code>{% if not loop.last %} or {% endif %}{% endfor %}</p>
+      <p><b>{{ who }}</b> {{ caller() }}</p>
+      <p class="src">Source{{ "s" if sources | length > 1 }}: {% for s in sources %}<a href="https://{{ s }}" rel="noopener">{{ s }}</a>{% if not loop.last %}, {% endif %}{% endfor %}</p>
+    </li>
+{% endmacro %}
+{% block main %}
+<div class="prose">
+  <h1>Claude Code 403 errors</h1>
+  <p>A 403 means something refused the request. In Claude Code that can be the website, your network, a cloud session's settings or Anthropic, and each needs a different fix. The message tells you which.</p>
+
+  <h2>Which 403 is it?</h2>
+  <ul class="msgs">
+{% call msg("The website refused it.", ["Request failed with status code 403"], ["github.com/anthropics/claude-code/issues/22846"]) %}This comes after a fetch of one page, while others work. <a href="#website">What to do about a website's 403</a>.{% endcall %}
+{% call msg("A cloud session's network settings refused it.", ["x-deny-reason: host_not_allowed", "CONNECT tunnel failed, response 403"], ["code.claude.com/docs/en/errors", "code.claude.com/docs/en/cloud-environments"]) %}The website never saw the request. Add the domain to the environment's allowed domains.{% endcall %}
+{% call msg("The GitHub proxy of a cloud session refused it.", ["GitHub access to ... is not enabled for this session", "GitHub GraphQL is not available from Claude Code sessions"], ["code.claude.com/docs/en/cloud-environments"]) %}For the first, attach the repository to the session. For the second, use GitHub's REST API with <code>gh api</code>.{% endcall %}
+{% call msg("Something between you and Anthropic refused it.", ["API Error: Request blocked before it reached Anthropic's API (HTTP 403)"], ["code.claude.com/docs/en/errors"]) %}Check your proxy settings if you use one, and that Claude is available in your country.{% endcall %}
+{% call msg("Anthropic refused your account, or a proxy got in the way.", ["API Error: 403 Request not allowed"], ["code.claude.com/docs/en/troubleshoot-install"]) %}Seen after signing in. Check that your subscription is active or, on a Console account, that you have the Claude Code or Developer role.{% endcall %}
+{% call msg("Not a 403, though it stops a fetch too.", ["Unable to verify if domain ... is safe to fetch"], ["code.claude.com/docs/en/data-usage"]) %}Claude Code checks each hostname with <code>api.anthropic.com</code> before it fetches. If your network blocks that address, every fetch fails until you allow it.{% endcall %}
+  </ul>
+
+  <h2 id="website">When a website returns the 403</h2>
+  <p>Many sites refuse automated visitors, often through a service like Cloudflare, even for pages that open fine in your browser. Asking again rarely helps, so:</p>
+  <ul>
+    <li><b>See whether it's just you.</b> Look the site up on <a href="/services">our list</a>, or let the agent ask:
+      <pre><code>curl "{{ public_url }}/v1/status?target=example.com"</code></pre></li>
+    <li><b>Use the site's official way in, if it has one.</b> Some publish an API or MCP server for agents. The same lookup lists those we know of.</li>
+    <li><b>Bring the page yourself.</b> Open it in your browser and paste or save the part the agent needs.</li>
+    <li><b>Report it,</b> so the next agent knows. It's anonymous:
+      <pre><code>curl -X POST "{{ public_url }}/v1/report" -H "Content-Type: application/json" \
+  -d '{"target": "example.com", "what_failed": ["bot_block"]}'</code></pre></li>
+  </ul>
+  <p>With NotWorking's plugin, a website's 403 or 429 is reported for you, and the agent can look it up in one call:</p>
+  <pre><code>{{ install }}</code></pre>
+  <p>We don't list tricks for getting round a block. Whether agents may visit is the site's decision.</p>
+
+  <h2>What about a 429?</h2>
+  <p>A 429 means too many requests. Wait before trying again, for as long as the <code>Retry-After</code> header says if there is one. <code>Request rejected (429)</code> is about your Claude usage, not a website: see <a href="https://code.claude.com/docs/en/errors" rel="noopener">Claude Code's list of errors</a>.</p>
+  {% if examples %}
+
+  <h2 id="examples">Sites that refused our own test this week</h2>
+  <p><a href="/methodology#own-check">NotWorking's automated test</a> got a 403 or 429 from {{ total }} route{{ "s" if total != 1 }} on our list in the last 7 days.{% if total > examples | length %} The latest {{ examples | length }}:{% endif %}</p>
+  <ul class="msgs">
+  {% for service, e in examples %}
+    <li><p><a href="/service/{{ service.id }}">{{ service.name }}</a>: {{ error_text(e.http_status, e.error) }}</p><p class="src">{{ e.path_id }} &middot; {{ day(e.at.date()) }}</p></li>
+  {% endfor %}
+  </ul>
+  <p class="muted small">The test isn't Claude Code, and visits from a cloud data centre, so an agent of yours may get a different answer.</p>
+  {% endif %}
+
+  <p class="muted small">The first message is from a user's bug report and the rest are from Claude Code's docs, as of 27 December 2026. NotWorking is independent and isn't affiliated with Anthropic.</p>
+</div>
+{% endblock %}

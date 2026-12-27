@@ -201,6 +201,24 @@ def own_check_errors(
     return list(latest.values())
 
 
+def own_check_refusals(conn: Connection, since: dt.datetime) -> list[OwnCheckError]:
+    """The listed paths that answered our own check with a 403 or 429 since `since`, each at its
+    latest, newest first (D88)."""
+    ids = conn.execute(
+        sa.select(targets.c.target_id)
+        .join(reports, targets.c.pk == reports.c.target_pk)
+        .where(
+            targets.c.listed,
+            reports.c.agent_type == OWN_CHECK,
+            reports.c.http_status.in_((403, 429)),
+            reports.c.created_at > since,
+        )
+        .distinct()
+    ).scalars()
+    latest = own_check_errors(conn, list(ids), since)
+    return [e for e in latest if e.http_status in (403, 429)]
+
+
 def own_check_only(counts: Iterable[PathCounts]) -> bool:
     """Whether these paths' `issues_reported` rests only on our own check (D84)."""
     raised = [c for c in counts if c.status != "no_reported_issues"]
