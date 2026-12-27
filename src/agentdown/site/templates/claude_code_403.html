@@ -2,7 +2,9 @@
 {% block title %}Claude Code 403 errors: what each one means and what to do · NotWorking{% endblock %}
 {% block description %}A 403 in Claude Code can come from the website, your network, a cloud session's settings or Anthropic. How to tell which from the message, and what to do about each.{% endblock %}
 {% block style %}
-.msgs { list-style: none; margin: 0; padding: 0; border-top: 1px solid var(--line); }
+.prose ul { grid-template-columns: minmax(0, 1fr); }
+.prose .msgs { list-style: none; padding: 0; gap: 0; border-top: 1px solid var(--line); }
+.prose pre { margin-top: .4rem; }
 .msgs li { padding: .8rem 0; border-bottom: 1px solid var(--line); display: grid; grid-template-columns: minmax(0, 1fr); gap: .3rem; }
 .msgs code, .prose li code { overflow-wrap: anywhere; }
 .src { font: .75rem/1.6 var(--mono); color: var(--muted); }
