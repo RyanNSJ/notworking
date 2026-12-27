@@ -313,7 +313,6 @@ def service_page(request: Request, service_id: str) -> HTMLResponse:
         week=week,
         last_check=max(checks, key=lambda x: x[:2], default=None),
         news=news,
-        noindex=not _for_search(row.service, {x.service for x in news}),
         ways_in=_ways_in(row.service),
         in_banks=any(x.stance in STANCES for x in news),
         hows=HOW,
@@ -325,12 +324,6 @@ def service_page(request: Request, service_id: str) -> HTMLResponse:
 
 def _ways_in(service: Service) -> list[AccessPath]:
     return [p for p in service.paths if p.official and not p.no_longer_working_since]
-
-
-def _for_search(service: Service, tracked: set[str]) -> bool:
-    """Whether search engines should list the service's page (D82): only once it holds something
-    of its own, a tracker entry, a second access path or an official one."""
-    return service.id in tracked or not service.website_only
 
 
 def _day(date: dt.date) -> str:
@@ -615,8 +608,7 @@ def sitemap(request: Request) -> Response:
         "/", "/services", "/tracker", "/banks-blocking-ai-agents", "/methodology", "/dataset",
         "/privacy", "/terms",
     ]  # fmt: skip
-    tracked = {x.service for x in state.incidents}
-    pages += [f"/service/{s.id}" for s in state.catalog.services if _for_search(s, tracked)]
+    pages += [f"/service/{s.id}" for s in state.catalog.services]  # every one (D82)
     body = "".join(f"<url><loc>{escape(url + p)}</loc></url>" for p in pages)
     xml = (
         '<?xml version="1.0" encoding="UTF-8"?>'
