@@ -273,7 +273,7 @@ def test_service_page_shows_the_error_our_own_check_got(
     assert "<b>HTTP 403 Forbidden, Akamai block page</b>" in html and "timeout)" not in html
     assert "other.net &middot; 12:00 UTC on 15 Oct 2026" in html
     assert (
-        'name="description" content="On 15 Oct 2026, NotWorking&#39;s automated test of other.net '
+        'name="description" content="On 15 Oct 2026, NotWorking\'s automated test of other.net '
         "got HTTP 403 Forbidden, Akamai block page. Recent failure reports about" in html
     )
     clock.advance(dt.timedelta(days=31))
