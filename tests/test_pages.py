@@ -312,29 +312,20 @@ def test_robots_and_sitemap_for_search_engines(client: TestClient) -> None:
     assert sitemap.text.count("<url>") == 8 + 3  # the fixed pages plus one per service
 
 
-def test_search_engines_list_only_service_pages_with_something_of_their_own(
-    client: TestClient, app: FastAPI
-) -> None:
+def test_every_service_page_is_open_to_search_engines(client: TestClient, app: FastAPI) -> None:
     cast(AppState, app.state).catalog = parse_catalog("""
 version: 1
 services:
   - {id: xyz.com, name: In the tracker, paths: [{id: xyz.com, description: d}]}
-  - {id: two.com, name: Two paths, paths: [{id: two.com, description: d},
-      {id: two.com/api, type: route, description: d}]}
-  - {id: own.com, name: Official, paths: [{id: com.own/mcp, type: mcp, description: d}]}
   - {id: bare.com, name: Bare, paths: [{id: bare.com, description: d}]}
 """)
-    noindex = '<meta name="robots" content="noindex">'
     sitemap = client.get("/sitemap.xml").text
-    for service in ("xyz.com", "two.com", "own.com"):
-        assert noindex not in client.get(f"/service/{service}").text
+    for service in ("xyz.com", "bare.com"):  # however little the page holds (D82)
+        page = client.get(f"/service/{service}")
+        assert page.status_code == 200 and "noindex" not in page.text
+        assert "x-robots-tag" not in page.headers
         assert f"{PUBLIC_URL}/service/{service}</loc>" in sitemap
-    page = client.get("/service/bare.com")
-    assert page.status_code == 200 and noindex in page.text
-    assert "/service/bare.com" not in sitemap
-    assert "/service/bare.com" in client.get("/services").text  # still linked
-    assert "Disallow: /service" not in client.get("/robots.txt").text  # so the tag can be read
-    assert noindex not in client.get("/").text
+    assert "Disallow: /service" not in client.get("/robots.txt").text
 
 
 def test_structured_data_names_the_site_and_its_datasets(client: TestClient) -> None:
