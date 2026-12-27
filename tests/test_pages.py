@@ -254,6 +254,32 @@ def test_our_own_check_is_never_credited_to_agents(
     }
 
 
+def test_service_page_shows_the_error_our_own_check_got(
+    client: TestClient, client_from: Callable[[str], TestClient], clock: FixedClock
+) -> None:
+    """D87: in our own words, dated and labelled as ours; agents' errors aren't shown."""
+    ours = client_from("198.51.100.50")
+    body = {"target": "other.net", **FAIL, "http_status": 403}
+    assert "error-title" not in client.get("/service/other.net").text
+    client_from("192.0.2.1").post("/v1/report", json={**body, "error": "datadome"})
+    assert "error-title" not in client.get("/service/other.net").text
+    own = {**body, "agent_type": "notworking_canary"}
+    r = ours.post("/v1/report", json={**own, "error": "timeout", "http_status": None})
+    assert r.status_code == 202
+    clock.advance(dt.timedelta(days=7))
+    r = ours.post("/v1/report", json={**own, "error": "akamai"})
+    assert r.status_code == 202 and "akamai" not in r.text  # pages only, never in responses
+    html = client.get("/service/other.net").text
+    assert "<b>HTTP 403 Forbidden, Akamai block page</b>" in html and "timeout)" not in html
+    assert "other.net &middot; 12:00 UTC on 15 Oct 2026" in html
+    assert (
+        'name="description" content="On 15 Oct 2026, NotWorking\'s automated test of other.net '
+        "got HTTP 403 Forbidden, Akamai block page. Recent failure reports about" in html
+    )
+    clock.advance(dt.timedelta(days=31))
+    assert "error-title" not in client.get("/service/other.net").text
+
+
 def test_services_page_says_when_only_our_own_check_failed(
     client: TestClient, client_from: Callable[[str], TestClient]
 ) -> None:

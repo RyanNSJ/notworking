@@ -349,6 +349,8 @@ def test_report_validation(client: TestClient) -> None:
     assert _problems(post(**FAIL, country="XX")) == {"country"}
     assert _problems(post(**FAIL, note="x" * 281)) == {"note"}
     assert _problems(post(**FAIL, colour="red")) == {"colour"}
+    assert _problems(post(**FAIL, http_status=200)) == {"http_status"}
+    assert _problems(post(**FAIL, error="<h1>Access Denied</h1>")) == {"error"}
     assert _problems(client.post("/v1/report", json={"outcome": "failed"})) == {"target"}
     assert _problems(client.post("/v1/report", json={"target": "a b c", **FAIL})) == {"target"}
     assert post(**FAIL, country="sg", agent_type="claude").status_code == 202

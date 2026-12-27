@@ -163,6 +163,44 @@ class PathCounts:
         return self.failure_reports_7d - self.own_check_7d
 
 
+@dataclass
+class OwnCheckError:
+    path_id: str
+    what_failed: list[str]
+    http_status: int | None
+    error: str | None
+    at: dt.datetime
+
+
+def own_check_errors(
+    conn: Connection, path_ids: list[str], since: dt.datetime
+) -> list[OwnCheckError]:
+    """What our own check got on its latest failed visit to each path since `since`, newest
+    first (D87)."""
+    rows = conn.execute(
+        sa.select(
+            targets.c.target_id,
+            reports.c.what_failed,
+            reports.c.http_status,
+            reports.c.error,
+            reports.c.created_at,
+        )
+        .join(targets, targets.c.pk == reports.c.target_pk)
+        .where(
+            targets.c.target_id.in_(path_ids),
+            reports.c.agent_type == OWN_CHECK,
+            reports.c.created_at > since,
+        )
+        .order_by(reports.c.created_at.desc(), reports.c.pk.desc())
+    ).all()
+    latest: dict[str, OwnCheckError] = {}
+    for tid, what_failed, http_status, error, created in rows:
+        latest.setdefault(
+            tid, OwnCheckError(tid, what_failed or [], http_status, error, utc(created))
+        )
+    return list(latest.values())
+
+
 def own_check_only(counts: Iterable[PathCounts]) -> bool:
     """Whether these paths' `issues_reported` rests only on our own check (D84)."""
     raised = [c for c in counts if c.status != "no_reported_issues"]

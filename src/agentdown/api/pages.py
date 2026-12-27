@@ -22,6 +22,7 @@ from markupsafe import Markup, escape
 
 from agentdown import detector, publish, store
 from agentdown.catalog import AccessPath, Service
+from agentdown.core.errors import error_text
 from agentdown.detector import ISSUES, LEVELS, MANY, NONE
 from agentdown.incidents import FIRMS, HOW, SECTORS, STANCES, WHO, Incident
 from agentdown.service import AppState
@@ -35,6 +36,7 @@ RECENT_SIZE = 10
 SEARCH_LIMIT = 50
 LOOKUP_DAYS = 7
 LOOKUPS_SHOWN = 100
+ERROR_DAYS = 30  # how long a service page shows what our own check got (D87)
 
 # (name, description, files) for dataset search engines
 DATASETS = [
@@ -300,6 +302,8 @@ def service_page(request: Request, service_id: str) -> HTMLResponse:
         week = store.daily_failures(
             conn, [p.path.id for p in row.paths], state.clock.now().date(), LOOKUP_DAYS
         )
+        since = state.clock.now() - dt.timedelta(days=ERROR_DAYS)
+        errors = store.own_check_errors(conn, [p.path.id for p in row.paths], since)
     checks = [
         (p.counts.own_check_last_at, p.path.id, p)
         for p in row.paths
@@ -311,6 +315,9 @@ def service_page(request: Request, service_id: str) -> HTMLResponse:
         "service.html",
         row=row,
         week=week,
+        errors=errors,
+        error_days=ERROR_DAYS,
+        error_text=error_text,
         last_check=max(checks, key=lambda x: x[:2], default=None),
         news=news,
         ways_in=_ways_in(row.service),
