@@ -35,12 +35,12 @@ HOST_GAP = 1.0  # seconds between requests to one host
 ROTATION_DAYS = 7  # each website-only service is checked once in this many days
 MAX_REPORTS = 150  # per run: at 65 s apart, under 2 h 45 min, inside the job's time limit
 
-# Markers of a block or challenge page, by vendor. Checked on any response.
+# Markers of a block or challenge page, with its key in core/errors.py. Checked on any response.
 CHALLENGE_MARKERS = [
     # Not "/cdn-cgi/challenge-platform": Cloudflare adds that script to ordinary pages too.
-    ("cloudflare", b"_cf_chl_opt"),
-    ("cloudflare", b"Just a moment..."),
-    ("cloudflare", b"Attention Required! | Cloudflare"),
+    ("cloudflare_challenge", b"_cf_chl_opt"),
+    ("cloudflare_challenge", b"Just a moment..."),
+    ("cloudflare_block", b"Attention Required! | Cloudflare"),
     ("datadome", b"captcha-delivery.com"),
     ("perimeterx", b"px-captcha"),
     ("perimeterx", b"Access to this page has been denied"),
@@ -48,8 +48,13 @@ CHALLENGE_MARKERS = [
     ("akamai", b"errors.edgesuite.net"),
     ("imperva", b"_Incapsula_Resource"),
     ("imperva", b"Incapsula incident"),
-    ("aws-waf", b"awswaf"),
+    ("aws_waf", b"awswaf"),
     ("vercel", b"Vercel Security Checkpoint"),
+]
+# Only looked for on an error response, to name the page (D87); never a sign of a block.
+ERROR_PAGE_MARKERS = [
+    ("cloudflare_block", b"Sorry, you have been blocked"),
+    ("access_denied", b"Access Denied"),
 ]
 CAPTCHA_MARKERS = [b"g-recaptcha", b"h-captcha", b"cf-turnstile", b"hcaptcha.com/1/api.js"]
 
@@ -65,6 +70,7 @@ class Result:
     status: int | None = None
     detail: str = ""
     ms: int = 0
+    error: str | None = None  # a key of core/errors.py
 
 
 @dataclass
@@ -73,6 +79,7 @@ class Fetched:
     headers: dict[str, str] = field(default_factory=dict)
     body: bytes = b""
     error: str = ""
+    kind: str | None = None  # of a connection error: a key of core/errors.py
 
 
 # ---- selection ---------------------------------------------------------------
@@ -138,20 +145,41 @@ class Pacer:
 # ---- classification (D52) -------------------------------------------------------
 
 
+def block_page(f: Fetched) -> str | None:
+    """The block or challenge page a response is, as a key of core/errors.py."""
+    if f.headers.get("cf-mitigated", "").lower() == "challenge":
+        return "cloudflare_challenge"
+    if f.status == 200 and len(f.body) > REAL_PAGE_BYTES:
+        return None  # challenge pages are small; a big 200 is the real page with a script
+    return next((key for key, m in CHALLENGE_MARKERS if m in f.body), None)
+
+
+def error_seen(f: Fetched) -> str | None:
+    """The kind of error a failed request got (D87), or None if we don't recognise it."""
+    if f.status is None:
+        return f.kind
+    hints = ERROR_PAGE_MARKERS if f.status >= 400 else []
+    return block_page(f) or next((key for key, m in hints if m in f.body), None)
+
+
+def connection_error(e: Exception) -> str:
+    """A curl_cffi exception as a key of core/errors.py, by its class name."""
+    name = type(e).__name__
+    if "Timeout" in name:
+        return "timeout"
+    if "DNS" in name:
+        return "dns_failed"
+    return "tls_error" if "SSL" in name or "Certificate" in name else "connection_failed"
+
+
 def classify_site(f: Fetched) -> tuple[bool, str | None, str]:
     """(ok, what_failed, detail) for a fetched page."""
     if f.status is None:
         return False, "site_unreachable", f.error
-    body = f.body[:MAX_BODY]
-    vendor = next((v for v, m in CHALLENGE_MARKERS if m in body), None)
-    if f.status == 200 and len(body) > REAL_PAGE_BYTES:
-        vendor = None  # challenge pages are small; a big 200 is the real page with a script
-    if f.headers.get("cf-mitigated", "").lower() == "challenge":
-        vendor = "cloudflare"
-    blocked = f.status in (403, 429) or (f.status == 503 and vendor) or vendor
-    if blocked:
-        kind = "captcha" if any(m in body for m in CAPTCHA_MARKERS) else "bot_block"
-        return False, kind, f"{f.status} {vendor or 'blocked'}"
+    page = block_page(f)
+    if f.status in (403, 429) or page:
+        kind = "captcha" if any(m in f.body for m in CAPTCHA_MARKERS) else "bot_block"
+        return False, kind, f"{f.status} {page or 'blocked'}"
     if f.status >= 500:
         return False, "site_unreachable", f"{f.status}"
     if f.status == 401:
@@ -192,14 +220,16 @@ class Fetcher:
                 return Fetched(None, error=f"refused: not a web URL ({url[:80]})")
             problem = host_problem(host)
             if problem:
-                return Fetched(None, error=problem)
+                dns = problem.startswith("DNS")
+                return Fetched(None, error=problem, kind="dns_failed" if dns else None)
             self._pacer.wait(host)
             try:
                 r = self._session(variant).request(
                     method, url, allow_redirects=False, timeout=TIMEOUT, **kw
                 )
             except Exception as e:  # DNS, connect, TLS, timeout
-                return Fetched(None, error=type(e).__name__ + ": " + str(e)[:160])
+                error = type(e).__name__ + ": " + str(e)[:160]
+                return Fetched(None, error=error, kind=connection_error(e))
             headers = {k.lower(): v for k, v in r.headers.items()}
             if r.status_code in (301, 302, 303, 307, 308) and "location" in headers:
                 url = urllib.parse.urljoin(url, headers["location"])
@@ -207,16 +237,21 @@ class Fetcher:
                     method, kw = "GET", {}
                 continue
             return Fetched(r.status_code, headers, r.content[:MAX_BODY])
-        return Fetched(None, error="too many redirects")
+        return Fetched(None, error="too many redirects", kind="too_many_redirects")
 
 
 # ---- checks -----------------------------------------------------------------------
 
 
-def _timed(fn: Callable[[], tuple[bool, str | None, int | None, str]]) -> tuple:
+# (ok, what_failed, HTTP status, detail, error)
+Outcome = tuple[bool, str | None, int | None, str, str | None]
+
+
+def _timed(fn: Callable[[], Outcome]) -> tuple:
     start = time.monotonic()
-    ok, what, status, detail = fn()
-    return ok, what, status, detail, int((time.monotonic() - start) * 1000)
+    ok, what, status, detail, error = fn()
+    ms = int((time.monotonic() - start) * 1000)
+    return ok, what, status, detail, ms, None if ok else error
 
 
 def check_site(fx: Fetcher, url: str, variants: Iterable[str]) -> list[tuple]:
@@ -224,7 +259,7 @@ def check_site(fx: Fetcher, url: str, variants: Iterable[str]) -> list[tuple]:
     parts = urllib.parse.urlsplit(url)
     for variant in variants:
 
-        def run(variant: str = variant) -> tuple[bool, str | None, int | None, str]:
+        def run(variant: str = variant) -> Outcome:
             if variant == "declared":
                 robots = fx.request("GET", f"https://{parts.netloc}/robots.txt", "declared")
                 if robots.status == 200:
@@ -232,10 +267,11 @@ def check_site(fx: Fetcher, url: str, variants: Iterable[str]) -> list[tuple]:
                     rp.parse(robots.body.decode("utf-8", "replace").splitlines())
                     if not rp.can_fetch(USER_AGENT, url):
                         # Honoured (never fetched) and reported (D75).
-                        return False, "robots_disallow", 200, "robots.txt disallows our user-agent"
+                        detail = "robots.txt disallows our user-agent"
+                        return False, "robots_disallow", 200, detail, None
             f = fx.request("GET", url, variant)
             ok, what, detail = classify_site(f)
-            return ok, what, f.status, detail
+            return ok, what, f.status, detail, error_seen(f)
 
         out.append((variant, *_timed(run)))
     return out
@@ -254,7 +290,7 @@ def mcp_remote(fx: Fetcher, name: str) -> tuple[str | None, int | str | None]:
 
 
 def check_mcp(fx: Fetcher, name: str) -> list[tuple]:
-    def run() -> tuple[bool, str | None, int | None, str]:
+    def run() -> Outcome:
         url, registry_status = mcp_remote(fx, name)
         if not url:  # the Registry failed us, not the server: skipped, not reported
             return (
@@ -262,6 +298,7 @@ def check_mcp(fx: Fetcher, name: str) -> list[tuple]:
                 None,
                 None,
                 f"skipped: no remote URL from the MCP Registry ({registry_status})",
+                None,
             )
         body = {
             "jsonrpc": "2.0",
@@ -280,18 +317,18 @@ def check_mcp(fx: Fetcher, name: str) -> list[tuple]:
             headers={"Accept": "application/json, text/event-stream"},
         )
         if f.status is None:
-            return False, "mcp_error", None, f.error
+            return False, "mcp_error", None, f.error, error_seen(f)
         if f.status == 401:  # OAuth sign-in or an API key the Registry entry asks for
-            return True, None, 401, "sign-in required (reachable)"
+            return True, None, 401, "sign-in required (reachable)", None
         if f.status == 200 and (b'"result"' in f.body or "mcp-session-id" in f.headers):
-            return True, None, 200, "initialized"
-        return False, "mcp_error", f.status, f"initialize returned {f.status}"
+            return True, None, 200, "initialized", None
+        return False, "mcp_error", f.status, f"initialize returned {f.status}", error_seen(f)
 
     return [("declared", *_timed(run))]
 
 
 def check_skill(fx: Fetcher, skill_id: str) -> list[tuple]:
-    def run() -> tuple[bool, str | None, int | None, str]:
+    def run() -> Outcome:
         # Public listing pages (robots.txt disallows both hubs' /api/). Both answer 200 for a
         # missing skill, so a marker only real listings carry decides.
         hub, _, rest = skill_id.partition(":")
@@ -307,6 +344,7 @@ def check_skill(fx: Fetcher, skill_id: str) -> list[tuple]:
             None if ok else "skill_failed",
             f.status,
             "listed" if ok else (f.error or "listing not found"),
+            error_seen(f),
         )
 
     return [("declared", *_timed(run))]
@@ -321,8 +359,8 @@ def check_path(fx: Fetcher, service: Service, path: AccessPath, chrome: bool) ->
     else:
         rows = check_skill(fx, path.id)
     return [
-        Result(service.id, path.id, path.type, v, ok, what, status, detail, ms)
-        for v, ok, what, status, detail, ms in rows
+        Result(service.id, path.id, path.type, v, ok, what, status, detail, ms, error)
+        for v, ok, what, status, detail, ms, error in rows
     ]
 
 
@@ -338,13 +376,40 @@ def failures(results: list[Result]) -> dict[str, list[str]]:
     return out
 
 
-def report(fx: Fetcher, api: str, failed: dict[str, list[str]], gap: float) -> Counter:
+def errors(results: list[Result]) -> dict[str, dict[str, int | str]]:
+    """What each failed path answered (D87): the `http_status` and `error` of its first failed
+    check that has either, in our own fixed words."""
+    out: dict[str, dict[str, int | str]] = {}
+    for r in results:
+        if r.ok or not r.what_failed or out.get(r.path_id):
+            continue
+        seen: dict[str, int | str] = {}
+        if r.status is not None and 400 <= r.status <= 999:
+            seen["http_status"] = r.status
+        if r.error:
+            seen["error"] = r.error
+        out[r.path_id] = seen
+    return out
+
+
+def report(
+    fx: Fetcher,
+    api: str,
+    failed: dict[str, list[str]],
+    gap: float,
+    seen: dict[str, dict[str, int | str]] | None = None,
+) -> Counter:
     """POST each failure to the public API, paced to stay under the per-reporter limit."""
     codes: Counter = Counter()
     for i, (path_id, what) in enumerate(sorted(failed.items())[:MAX_REPORTS]):
         if i:
             time.sleep(gap)
-        body = {"target": path_id, "what_failed": what, "agent_type": "notworking_canary"}
+        body = {
+            "target": path_id,
+            "what_failed": what,
+            "agent_type": "notworking_canary",
+            **(seen or {}).get(path_id, {}),
+        }
         f = fx.request("POST", f"{api}/v1/report", json=body)
         if f.status is None or f.status >= 500:  # a deploy restarts the app: retry once
             time.sleep(30)
@@ -375,7 +440,7 @@ def run(
     with open(out_path, "w", encoding="utf-8", newline="\n") as fh:
         for r in results:
             fh.write(json.dumps(asdict(r)) + "\n")
-    failed = failures(results)
+    failed, seen = failures(results), errors(results)
     summary: dict[str, Any] = {
         "set": which,
         "services": len(services),
@@ -385,10 +450,14 @@ def run(
         "failed_paths": len(failed),
         "by_type": dict(Counter(f"{r.type}:{'ok' if r.ok else r.what_failed}" for r in results)),
         "by_variant": dict(Counter(f"{r.variant}:{'ok' if r.ok else 'failed'}" for r in results)),
+        "by_error": dict(
+            Counter(" ".join(str(v) for v in e.values()) or "none" for e in seen.values())
+        ),
         "reported": None,
     }
     if do_report:
-        summary["reported"] = dict(report(fx, api, failed, gap=65.0))  # 55 an hour (limit 60, D57)
+        # 65 s apart: 55 an hour (limit 60, D57)
+        summary["reported"] = dict(report(fx, api, failed, 65.0, seen))
     return summary
 
 

@@ -1,6 +1,6 @@
 {% extends "base.html" %}
 {% block title %}{% if news %}Does {{ row.service.name }} allow AI agents? Reported stance and live status{% else %}Is {{ row.service.id }} down or blocking AI agents?{% endif %} · NotWorking{% endblock %}
-{% block description %}{% if news %}{{ news[0].title }} ({{ day(news[0].date) }}{% if news[0].status == "reversed" %}, later reversed{% endif %}). News with sources, and recent failure reports, for {{ row.service.id }}.{% else %}Recent failure reports about {{ row.service.name }}{% if row.service.name | lower != row.service.id %} ({{ row.service.id }}){% endif %}: 403s, 429s, CAPTCHAs, Cloudflare challenges, timeouts and other failures, so you can tell whether it's just you.{% endif %}{% endblock %}
+{% block description %}{% if news %}{{ news[0].title }} ({{ day(news[0].date) }}{% if news[0].status == "reversed" %}, later reversed{% endif %}). News with sources, and recent failure reports, for {{ row.service.id }}.{% else %}{% if errors and error_text(errors[0].http_status, errors[0].error) %}On {{ day(errors[0].at.date()) }}, NotWorking's automated test of {{ errors[0].path_id }} got {{ error_text(errors[0].http_status, errors[0].error) }}. {% endif %}Recent failure reports about {{ row.service.name }}{% if row.service.name | lower != row.service.id %} ({{ row.service.id }}){% endif %}: 403s, 429s, CAPTCHAs, Cloudflare challenges, timeouts and other failures, so you can tell whether it's just you.{% endif %}{% endblock %}
 {% block style %}
 .summary { display: flex; flex-wrap: wrap; gap: .5rem 1rem; align-items: center; }
 .chart .strip { height: 120px; margin-top: .5rem; }
@@ -23,6 +23,7 @@
 .news .lead { font-size: 1.1rem; font-weight: 600; line-height: 1.4; }
 .news summary { font: .8rem/1.5 var(--mono); cursor: pointer; }
 .news details ul { margin-top: .8rem; }
+.errors { list-style: none; margin: 0; padding: 0; display: grid; gap: .6rem; overflow-wrap: anywhere; }
 .rev { font: 600 .7rem/1 var(--mono); padding: .2rem .35rem; border: 1px solid currentColor; border-radius: 3px; white-space: nowrap; }
 {% endblock %}
 {% macro entry(x, lead=false) %}
@@ -81,6 +82,17 @@
   {%- if row.lookups_today %} Agents looked it up {{ row.lookups_today }} time{{ "s" if row.lookups_today != 1 }} today.{% endif %}
   {%- if news %} This is separate from the news above: having no reports doesn't mean agents can get in.{% endif %}
 </p>
+{% if errors %}
+<section class="stack" aria-labelledby="error-title">
+  <h2 id="error-title">What NotWorking's automated test got</h2>
+  <ul class="errors">
+  {% for e in errors %}
+    <li><b>{{ error_text(e.http_status, e.error) or e.what_failed | map("failure") | join(", ") }}</b><p class="counts">{{ e.path_id }} &middot; {{ e.at.strftime("%H:%M UTC on") }} {{ day(e.at.date()) }}</p></li>
+  {% endfor %}
+  </ul>
+  <p class="muted small">The error from its latest failed visit to each route in the last {{ error_days }} days. It visits from a cloud data centre and records only failures, so your agent may see something else, and this may have changed since. <a href="/methodology#own-check">How the test works</a>.</p>
+</section>
+{% endif %}
 <section class="chart" aria-labelledby="chart-title">
   <h2 id="chart-title">Failure reports per 15 minutes, all routes</h2>
   {{ strip(row.buckets, row.status, height=120, label=row.service.name ~ ": " ~ row.total_24h ~ " failure report" ~ ("s" if row.total_24h != 1 else "") ~ " in the last 24 hours") }}

@@ -7,13 +7,14 @@ extra headers). The HTTP layer sends it as-is; the MCP layer returns the body.
 from dataclasses import dataclass, field
 from typing import Any, Protocol
 
-from pydantic import BaseModel, ConfigDict
+from pydantic import BaseModel, ConfigDict, Field
 from sqlalchemy import Engine
 
 from agentdown import store
 from agentdown.catalog import Catalog
 from agentdown.core.clock import Clock
 from agentdown.core.countries import COUNTRY_CODES
+from agentdown.core.errors import ERRORS
 from agentdown.core.options import Options, load_options
 from agentdown.core.privacy import (
     MAX_NOTE,
@@ -63,6 +64,9 @@ class ReportIn(BaseModel):
     type: str | None = None
     outcome: str | None = None  # only "failed"; kept so older clients that send it still work
     what_failed: list[str] | None = None
+    # Sent by our canary (D87): shown on pages, never in responses.
+    http_status: int | None = Field(default=None, ge=400, le=999)
+    error: str | None = Field(default=None, json_schema_extra={"enum": [*ERRORS, None]})
     country: str | None = None
     agent_type: str | None = None
     note: str | None = None
@@ -196,6 +200,8 @@ def _validate(body: ReportIn, options: Options) -> list[dict[str, str]]:
             bad("what_failed", f"unknown value {v[:40]!r}")
     if body.what_failed and len(set(body.what_failed)) != len(body.what_failed):
         bad("what_failed", "values must not repeat")
+    if body.error is not None and body.error not in ERRORS:
+        bad("error", "unknown value; leave it out if you're unsure")
     if body.agent_type is not None and body.agent_type not in options.agent_type:
         bad("agent_type", "unknown agent_type; use 'other' if yours isn't listed")
     if body.country is not None and body.country.upper() not in COUNTRY_CODES:
@@ -262,6 +268,8 @@ def submit_report(
             target_pk=tpk,
             outcome="failed",
             what_failed=body.what_failed,
+            http_status=body.http_status,
+            error=body.error,
             country=body.country.upper() if body.country else None,
             agent_type=body.agent_type,
             note_scrubbed=scrub_note(body.note),
