@@ -18,6 +18,26 @@
 version: 1
 incidents:
   - date: 2026-12-22
+    service: wav.pub
+    title: "WavPub, a Chinese podcast host, blocked Claude's crawlers and user requests from its audio, API and MCP server"
+    how: bot_wall
+    who: ai_crawlers
+    sector: tech
+    status: ongoing
+    sources:
+      - https://www.scmp.com/tech/tech-war/article/3379192/chinese-podcast-platform-accuses-anthropic-aggressive-data-scraping
+      - https://casrai.org/news/wavpub-blocks-claude-crawlers-chinese-podcasts-2026
+  - date: 2026-12-22
+    service: whatsapp.com
+    title: "Meta agreed to let Instinct and other AI agents back on WhatsApp in Israel for a year while a regulator reviews it"
+    how: legal
+    who: user_agents
+    sector: social
+    status: ongoing
+    sources:
+      - https://www.ice.co.il/digital-140/news/article/1142391
+      - https://www.globes.co.il/news/article.aspx?did=1001568772
+  - date: 2026-12-22
     service: whatsapp.com
     title: "India's competition regulator will examine a complaint about Meta blocking rival AI agents on WhatsApp"
     how: legal
@@ -27,6 +47,34 @@ incidents:
     sources:
       - https://www.deccanherald.com/business/companies/whatsapp-hit-with-antitrust-scrutiny-over-its-blocking-of-rival-ai-agents-4263554
       - https://www.medianama.com/2026/12/223-cci-investigates-meta-whatsapp-ai-ban/
+  - date: 2026-12-21
+    service: yuhan-kimberly.co.kr
+    title: "Yuhan-Kimberly was reported to answer only simple questions when an AI assistant calls"
+    how: statement
+    who: user_agents
+    sector: shopping
+    status: ongoing
+    sources:
+      - https://www.mt.co.kr/living/2026/12/21/2026122112265279776
+  - date: 2026-12-21
+    service: cj.co.kr
+    title: "CJ CheilJedang was reported not to handle customer-service inquiries made through AI assistants"
+    how: statement
+    who: user_agents
+    sector: shopping
+    status: ongoing
+    sources:
+      - https://www.mt.co.kr/living/2026/12/21/2026122112265279776
+  - date: 2026-12-21
+    service: gmarket.co.kr
+    title: "G Market allows orders through AI agents but declines their requests to change accounts or transactions"
+    how: statement
+    who: user_agents
+    sector: shopping
+    status: ongoing
+    sources:
+      - https://www.mt.co.kr/living/2026/12/21/2026122112265279776
+      - https://www.bloter.net/news/articleView.html?idxno=681310
   - date: 2026-12-21
     service: nts.go.kr
     title: "Korea's tax service was reported to tell tax offices to end calls from AI assistants, whatever the question"
@@ -58,6 +106,16 @@ incidents:
     sources:
       - https://www.searchenginejournal.com/google-to-require-permission-for-ai-agents-in-display-video-360/602807/
       - https://ppc.land/google-to-ai-agents-hands-off-dv360-use-the-service-entrance/
+  - date: 2026-12-16
+    service: catchtable.co.kr
+    title: "CatchTable's new terms bar automated data collection without approval and make AI agents identify themselves"
+    how: terms
+    who: user_agents
+    sector: travel
+    status: ongoing
+    sources:
+      - https://www.ddaily.co.kr/page/view/2026122410431335887
+      - https://www.digitaltoday.co.kr/en/view/144069/ecommerce-ott-ai-agent-access-blocking-spreads
   - date: 2026-12-16
     service: whatsapp.com
     title: "Israel's Competition Tribunal barred Meta from further restricting AI agents that operate on WhatsApp"
@@ -123,6 +181,16 @@ incidents:
     sources:
       - https://www.usbank.com/caas/digital-services-agreement.html
       - https://www.hellowarrant.com/blog/bank-terms-ai-agents-customer-liability
+  - date: 2026-12-14
+    service: watcha.com
+    title: "Watcha's new terms bar AI agents without approval and sharing logins with them, from 15 Jan 2027"
+    how: terms
+    who: user_agents
+    sector: tech
+    status: ongoing
+    sources:
+      - https://www.digitaltoday.co.kr/news/articleView.html?idxno=725306
+      - https://www.digitaltoday.co.kr/en/view/144069/ecommerce-ott-ai-agent-access-blocking-spreads
   - date: 2026-12-14
     service: whatsapp.com
     title: "Meta cut the AI agent Instinct off WhatsApp in most countries, except Europe, Brazil and Turkey"
@@ -336,6 +404,16 @@ incidents:
       - https://newsis.com/view/NISX20261203_0003895018
       - https://www.koreatimes.co.kr/business/companies/20261204/why-naver-coupang-block-gmarket-ssg-embrace-ai-agent-shopping
   - date: 2026-12-01
+    service: ally.com
+    title: "Ally Bank was reported to have emailed customers that they are responsible for every action their AI takes"
+    how: statement
+    who: user_agents
+    sector: finance
+    stance: warns
+    status: ongoing
+    sources:
+      - https://www.businessinsider.jp/article/2612-ai-agent-banking-liability-warning/
+  - date: 2026-12-01
     service: musinsa.com
     title: "Musinsa's notice restricts AI agents' proxy customer-service calls, reviews without purchase and unverified proxy use"
     how: terms
@@ -345,6 +423,16 @@ incidents:
     sources:
       - https://www.aitimes.com/news/articleView.html?idxno=218106
       - https://www.koreatimes.co.kr/business/20261204/controversy-surrounding-ai-agents-grows-as-s-korean-companies-restrict-pickle-app
+  - date: 2026-11-30
+    service: amazon.com
+    title: "A judge let Amazon's case over Perplexity's Comet proceed on its iOS app, but dismissed the US hacking claim on desktop"
+    how: legal
+    who: user_agents
+    sector: shopping
+    status: ongoing
+    sources:
+      - https://www.mediapost.com/publications/article/419778/
+      - https://ppc.land/perplexity-beat-amazon-on-the-desktop-the-iphone-is-another-matter
   - date: 2026-11-30
     service: truist.com
     title: "Truist's new agreement allows AI agents only through approved methods, with none approved yet, from 14 Jan 2027"
@@ -721,6 +809,16 @@ incidents:
     sources:
       - https://www.mtb.com/personal/online-and-mobile/online-banking/digital-service-agreement-change-of-terms
       - https://www.hellowarrant.com/blog/bank-terms-ai-agents-customer-liability
+  - date: 2026-11-02
+    service: happen.com
+    title: "Happen Bank, formerly LendingClub, was reported to be blocking AI agents until regulatory concerns are resolved"
+    how: statement
+    who: user_agents
+    sector: finance
+    stance: reported_block
+    status: ongoing
+    sources:
+      - https://www.americanbanker.com/news/happen-banks-scott-sanborn-talks-agentic-ai-and-rate-risk
   - date: 2026-11-02
     service: wellsfargo.com
     title: "Wells Fargo's updated online access agreement puts AI agent use at customers' own risk, from 24 Nov"
