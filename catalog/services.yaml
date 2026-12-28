@@ -898,6 +898,15 @@ services:
       - id: alloy.app
 
 
+  - id: ally.com
+    name: Ally Bank
+    aliases: [ally]
+    paths:
+      - id: ally.com
+        url: https://www.ally.com/
+        description: "Ally Bank's website."
+
+
   - id: alokai.com
     name: alokai.com
     paths:
@@ -3564,6 +3573,15 @@ services:
       - id: castle.io
 
 
+  - id: catchtable.co.kr
+    name: CatchTable
+    aliases: [catch table, 캐치테이블]
+    paths:
+      - id: catchtable.co.kr
+        url: https://catchtable.co.kr/
+        description: "CatchTable's website, for restaurant bookings in South Korea."
+
+
   - id: catenabiosciences.com
     name: catenabiosciences.com
     paths:
@@ -3998,6 +4016,15 @@ services:
     name: Civitai
     paths:
       - id: civitai.com
+
+
+  - id: cj.co.kr
+    name: CJ CheilJedang
+    aliases: [cj]
+    paths:
+      - id: cj.co.kr
+        url: https://www.cj.co.kr/
+        description: "CJ CheilJedang's website. It's a South Korean food company."
 
 
   - id: cladlabs.ai
@@ -8856,6 +8883,15 @@ services:
         description: Glowing, a guest messaging platform for hotels, resorts and clubs.
 
 
+  - id: gmarket.co.kr
+    name: G Market
+    aliases: [gmarket, 지마켓]
+    paths:
+      - id: gmarket.co.kr
+        url: https://www.gmarket.co.kr/
+        description: "G Market's website, a South Korean online marketplace."
+
+
   - id: goagentive.com
     name: goagentive.com
     paths:
@@ -9294,6 +9330,15 @@ services:
     paths:
       - id: hapi.trade
         description: Hapi, an investing app for people in Latin America to buy US stocks, ETFs and crypto.
+
+
+  - id: happen.com
+    name: Happen Bank
+    aliases: [lendingclub]
+    paths:
+      - id: happen.com
+        url: https://happen.com/
+        description: "Happen Bank's website. It was called LendingClub."
 
 
   - id: happenstance.ai
@@ -24527,6 +24572,15 @@ services:
       - id: wasp-lang.dev
 
 
+  - id: watcha.com
+    name: Watcha
+    aliases: [왓챠]
+    paths:
+      - id: watcha.com
+        url: https://watcha.com/
+        description: "Watcha's website, a South Korean streaming service."
+
+
   - id: waterplan.com
     name: waterplan.com
     paths:
@@ -24537,6 +24591,14 @@ services:
     name: wattsonhealth.com
     paths:
       - id: wattsonhealth.com
+
+
+  - id: wav.pub
+    name: WavPub
+    paths:
+      - id: wav.pub
+        url: https://wav.pub/
+        description: "WavPub's website, a Chinese podcast host."
 
 
   - id: wave.com
@@ -25383,6 +25445,15 @@ services:
     name: yugabyte.com
     paths:
       - id: yugabyte.com
+
+
+  - id: yuhan-kimberly.co.kr
+    name: Yuhan-Kimberly
+    aliases: [yuhan kimberly]
+    paths:
+      - id: yuhan-kimberly.co.kr
+        url: https://www.yuhan-kimberly.co.kr/
+        description: "Yuhan-Kimberly's website. It's a South Korean household products company."
 
 
   - id: yuma.ai
